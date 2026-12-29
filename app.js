@@ -433,20 +433,28 @@
       ? groupSkills(state.skills)
       : DEFAULT_SKILL_GROUPS;
     container.innerHTML = source.map((group) => `
-      <div class="skill-col">
-        <h3><i data-lucide="${escapeHtml(group.icon)}" style="width:17px;height:17px;color:var(--brand)"></i> ${escapeHtml(group.title)}</h3>
-        ${group.items.map((item) => `
-          <div class="skill-item">
-            <div class="skill-row">
-              <span>${escapeHtml(item.name)}</span>
-              <span>${item.score}/10</span>
+      <details class="skill-col">
+        <summary class="skill-summary">
+          <span class="skill-summary-title"><i data-lucide="${escapeHtml(group.icon)}" style="width:17px;height:17px;color:var(--brand)"></i> ${escapeHtml(group.title)}</span>
+          <span style="display:inline-flex; align-items:center; gap:8px;">
+            <span class="skill-count">${group.items.length}</span>
+            <i data-lucide="chevron-down" class="skill-chevron" style="width:16px;height:16px"></i>
+          </span>
+        </summary>
+        <div class="skill-body">
+          ${group.items.map((item) => `
+            <div class="skill-item">
+              <div class="skill-row">
+                <span>${escapeHtml(item.name)}</span>
+                <span>${item.score}/10</span>
+              </div>
+              <div class="skill-track">
+                <div class="skill-fill" style="width:${item.score * 10}%"></div>
+              </div>
             </div>
-            <div class="skill-track">
-              <div class="skill-fill" style="width:${item.score * 10}%"></div>
-            </div>
-          </div>
-        `).join('')}
-      </div>
+          `).join('')}
+        </div>
+      </details>
     `).join('');
     refreshIcons();
   }
@@ -474,6 +482,15 @@
         renderApps();
       });
     });
+  }
+
+  function getAppRatingStats(appId) {
+    const items = state.feedback.filter(
+      (f) => f.app_id === appId && String(f.status_moderasi || 'VISIBLE').toUpperCase() !== 'HIDDEN'
+    );
+    if (!items.length) return { avg: null, count: 0 };
+    const sum = items.reduce((s, f) => s + Number(f.rating || 0), 0);
+    return { avg: (sum / items.length).toFixed(1).replace('.', ','), count: items.length };
   }
 
   function renderApps() {
@@ -514,34 +531,32 @@
         const canOpenLink = !isPrivate || state.isAdmin;
         const hasVideo = Boolean(app.videoUrl && String(app.videoUrl).trim());
         const accent = escapeHtml(app.accent || '#0d5c52');
+        const rStats = getAppRatingStats(app.id);
         return `
-          <article class="app-card" data-id="${escapeHtml(app.id)}">
-            <div class="card-top" data-action="detail" data-id="${escapeHtml(app.id)}">
-              <div class="ikon" style="background:${accent};">
+          <article class="ps-list-card" data-id="${escapeHtml(app.id)}">
+            <div class="ps-list-main" data-action="detail" data-id="${escapeHtml(app.id)}">
+              <div class="ps-list-icon" style="background:${accent};">
                 ${renderIconHtml(app)}
               </div>
-              <div style="min-width:0; flex:1;">
-                <h3>${escapeHtml(app.name)}</h3>
-                <small>${escapeHtml(app.category || 'Umum')} · ${escapeHtml(app.badge || 'PWA')}</small>
+              <div class="ps-list-info">
+                <h3 class="ps-list-title">${escapeHtml(app.name)}</h3>
+                <div class="ps-list-sub">${escapeHtml(app.desc || (app.category || 'Umum'))}</div>
+                <div class="ps-list-meta">
+                  ${rStats.avg ? `<span class="ps-meta-pill">${rStats.avg} ★</span>` : `<span class="ps-meta-pill">${escapeHtml(app.badge || 'PWA')}</span>`}
+                  <span class="ps-meta-dot">${escapeHtml(app.category || 'Umum')}</span>
+                  ${isPrivate ? `<span class="ps-meta-pill gold">Privat</span>` : ''}
+                  ${hasVideo ? `<span class="ps-meta-pill">Video</span>` : ''}
+                  ${shotCount > 0 ? `<span class="ps-meta-pill">${shotCount} foto</span>` : ''}
+                  <span class="ps-meta-pill admin-only">${appClicks} klik</span>
+                </div>
               </div>
             </div>
-            <p data-action="detail" data-id="${escapeHtml(app.id)}">${escapeHtml(app.desc || 'Belum ada deskripsi.')}</p>
-            <div class="meta-badges">
-              <span class="tag">${appClicks} klik</span>
-              ${isPrivate ? `<span class="tag gold">Privat</span>` : ''}
-              ${hasVideo ? `<span class="tag brand">Video</span>` : ''}
-              ${shotCount > 0 ? `<span class="tag brand">${shotCount} foto</span>` : ''}
-            </div>
-            <div class="card-actions">
-              <button class="btn alt btn-sm" type="button" data-action="detail" data-id="${escapeHtml(app.id)}">Album</button>
-              <div class="card-actions-right">
-                ${canOpenLink && app.url ? `<button class="icon-btn" style="width:30px;height:30px" type="button" data-action="copy" data-id="${escapeHtml(app.id)}" title="Salin link"><i data-lucide="link-2" style="width:14px;height:14px"></i></button>` : ''}
-                <button class="icon-btn admin-only" style="width:30px;height:30px" type="button" data-action="edit" data-id="${escapeHtml(app.id)}" title="Edit shortcut"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
-                <button class="icon-btn admin-only" style="width:30px;height:30px;color:var(--danger)" type="button" data-action="delete" data-id="${escapeHtml(app.id)}" title="Hapus shortcut"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
-                ${canOpenLink && app.url
-                  ? `<a class="btn btn-sm" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">Buka</a>`
-                  : `<button class="btn alt btn-sm" type="button" data-action="detail" data-id="${escapeHtml(app.id)}" title="Link dikunci untuk pengunjung">Privat</button>`}
-              </div>
+            <div class="ps-list-actions">
+              <button class="icon-btn admin-only" style="width:30px;height:30px" type="button" data-action="edit" data-id="${escapeHtml(app.id)}" title="Edit shortcut"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
+              <button class="icon-btn admin-only" style="width:30px;height:30px;color:var(--danger)" type="button" data-action="delete" data-id="${escapeHtml(app.id)}" title="Hapus shortcut"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+              ${canOpenLink && app.url
+                ? `<a class="btn btn-sm" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">Buka</a>`
+                : `<button class="btn alt btn-sm" type="button" data-action="detail" data-id="${escapeHtml(app.id)}">Detail</button>`}
             </div>
           </article>`;
       })
@@ -597,90 +612,107 @@
   function openDetailModal(app) {
     state.activeDetailId = app.id;
     const iconBox = document.getElementById('detailIconBox');
-    iconBox.style.background = app.accent || '#1b3027';
+    iconBox.style.background = app.accent || '#0d5c52';
     iconBox.innerHTML = renderIconHtml(app);
     document.getElementById('detailAppName').textContent = app.name;
-    const badgeEl = document.getElementById('detailBadge');
-    badgeEl.textContent = app.badge || 'PWA';
-    badgeEl.className = app.badge === 'PWA' ? 'tag brand' : 'tag';
     document.getElementById('detailCategory').textContent = app.category || 'Umum';
     document.getElementById('detailDesc').textContent = app.desc || 'Belum ada deskripsi.';
-    const openBtn = document.getElementById('detailOpenBtn');
+
+    const rStats = getAppRatingStats(app.id);
+    document.getElementById('detailStatRating').textContent = rStats.avg ? `${rStats.avg} ★` : 'Baru';
+    document.getElementById('detailStatReviews').textContent = `${rStats.count} ulasan`;
+    document.getElementById('detailBadge').textContent = app.badge || 'PWA';
+
     const isPrivate = String(app.visibility || 'public').toLowerCase() === 'private';
+    document.getElementById('detailStatAccess').textContent = isPrivate ? 'Privat' : 'Publik';
+
+    const copyBtn = document.getElementById('detailCopyBtn');
     const canOpen = (!isPrivate || state.isAdmin) && Boolean(app.url);
+    copyBtn.style.display = canOpen ? 'inline-flex' : 'none';
+    copyBtn.onclick = () => copyText(safeUrl(app.url), 'Link aplikasi disalin!');
+
+    const openBtn = document.getElementById('detailOpenBtn');
     if (canOpen) {
       openBtn.href = safeUrl(app.url);
-      openBtn.removeAttribute('aria-disabled');
-      openBtn.style.opacity = '1';
-      openBtn.style.pointerEvents = 'auto';
-      openBtn.innerHTML = 'Buka Aplikasi <i data-lucide="external-link" class="w-3.5 h-3.5"></i>';
+      openBtn.setAttribute('target', '_blank');
+      openBtn.className = 'ps-cta';
+      openBtn.textContent = 'Buka Aplikasi';
       openBtn.onclick = () => {
         trackEvent('click', app.id, app.name);
         setTimeout(renderApps, 120);
       };
     } else {
-      openBtn.href = '#';
-      openBtn.setAttribute('aria-disabled', 'true');
-      openBtn.style.opacity = '0.7';
-      openBtn.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i> Link Privat';
-      openBtn.onclick = (ev) => {
-        ev.preventDefault();
-        showToast('Link aplikasi ini bersifat privat (khusus Admin). Foto & video tetap bisa dilihat.');
+      openBtn.href = `mailto:dukunexcel@gmail.com?subject=${encodeURIComponent('Minta Demo - ' + app.name)}`;
+      openBtn.removeAttribute('target');
+      openBtn.className = 'ps-cta locked';
+      openBtn.innerHTML = '<i data-lucide="mail" style="width:16px;height:16px"></i> Minta Demo (Link Privat)';
+      openBtn.onclick = () => {
+        showToast('Membuka email untuk permintaan demo aplikasi ini.');
       };
     }
 
+    // Chips under "Tentang aplikasi ini"
+    const chipsWrap = document.getElementById('detailChips');
+    const chipList = [app.category || 'Umum', app.badge || 'PWA', isPrivate ? 'Privat' : 'Publik'];
+    if (app.videoUrl) chipList.push('Video Promo');
+    chipsWrap.innerHTML = chipList.map((c) => `<span class="ps-chip">${escapeHtml(c)}</span>`).join('');
+
+    // Video promo banner
     const videoWrap = document.getElementById('detailVideoWrap');
     if (app.videoUrl && String(app.videoUrl).trim()) {
-      videoWrap.innerHTML = `<div class="text-xs font-bold mb-1.5 flex items-center gap-1.5" style="color:var(--cyan)"><i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Video Promo / Demo Aplikasi</div>` + buildVideoEmbedHtml(app.videoUrl);
+      videoWrap.innerHTML = buildVideoEmbedHtml(app.videoUrl);
       videoWrap.style.display = 'block';
     } else {
       videoWrap.innerHTML = '';
       videoWrap.style.display = 'none';
     }
 
+    // Horizontal Play Store-style screenshot carousel
     const albumList = document.getElementById('detailAlbumList');
     const shots = Array.isArray(app.screenshots) && app.screenshots.length > 0
-      ? app.screenshots
-      : [{ url: '', caption: 'Belum ada screenshot untuk aplikasi ini. Masuk ke Mode Admin untuk menambahkan foto dan penjelasan fitur.' }];
-
+      ? app.screenshots.filter((s) => (s.url && s.url.trim()) || (s.caption && s.caption.trim()))
+      : [];
     const zoomable = shots.filter((s) => s.url && String(s.url).trim());
 
-    albumList.innerHTML = shots.map((shot, idx) => {
-      const hasUrl = shot.url && String(shot.url).trim();
-      const zoomIdx = hasUrl ? zoomable.findIndex((z) => z === shot) : -1;
-      const mediaHtml = hasUrl
-        ? `<button type="button" class="album-photo-btn" data-zoom-idx="${zoomIdx}" aria-label="Perbesar screenshot">
-             <img src="${escapeHtml(shot.url)}" alt="${escapeHtml(shot.caption || app.name)}" loading="lazy" />
-             <span class="album-zoom-hint"><i data-lucide="zoom-in" class="w-3 h-3"></i> Zoom</span>
-           </button>`
-        : `<div class="album-placeholder">
-             <i data-lucide="image" class="w-8 h-8 opacity-50"></i>
-             <div class="text-xs font-bold">Slot Screenshot #${idx + 1}</div>
-             <div class="text-[11px] opacity-80">Upload gambar ke <code>assets/screenshots/</code> atau isi URL di Mode Admin</div>
-           </div>`;
+    if (shots.length === 0) {
+      albumList.innerHTML = `<div class="ps-slide-empty"><i data-lucide="image" style="width:28px;height:28px;opacity:0.5"></i><span>Belum ada screenshot untuk aplikasi ini.</span></div>`;
+    } else {
+      albumList.innerHTML = shots.map((shot, idx) => {
+        const hasUrl = shot.url && String(shot.url).trim();
+        const zoomIdx = hasUrl ? zoomable.findIndex((z) => z === shot) : -1;
+        return `
+          <div class="ps-slide" ${zoomIdx >= 0 ? `data-zoom-idx="${zoomIdx}"` : ''}>
+            ${hasUrl
+              ? `<div class="ps-slide-img-wrap">
+                   <img src="${escapeHtml(shot.url)}" alt="${escapeHtml(shot.caption || app.name)}" loading="lazy" />
+                   <span class="ps-slide-zoom"><i data-lucide="maximize-2" style="width:12px;height:12px"></i></span>
+                 </div>`
+              : `<div class="ps-slide-placeholder"><i data-lucide="image" style="width:24px;height:24px;opacity:0.45"></i><span>Screenshot ${idx + 1}</span></div>`}
+            ${shot.caption ? `<div class="ps-slide-cap">${escapeHtml(shot.caption)}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
 
-      return `
-        <div class="album-row">
-          ${mediaHtml}
-          <div class="flex flex-col justify-center">
-            <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color:var(--cyan)">
-              Screenshot ${idx + 1}
-            </div>
-            <p class="text-sm leading-relaxed" style="color:var(--text)">
-              ${escapeHtml(shot.caption || 'Tambahkan keterangan atau penjelasan fitur untuk tangkapan layar ini.')}
-            </p>
-          </div>
-        </div>`;
-    }).join('');
-
-    albumList.querySelectorAll('[data-zoom-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const zIdx = Number(btn.getAttribute('data-zoom-idx'));
-        if (zIdx >= 0 && zoomable.length > 0) {
-          openLightbox(zoomable, zIdx);
-        }
+    albumList.querySelectorAll('[data-zoom-idx]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const zIdx = Number(card.getAttribute('data-zoom-idx'));
+        if (zIdx >= 0 && zoomable.length > 0) openLightbox(zoomable, zIdx);
       });
     });
+
+    // Interactive Play Store star shortcuts → jump to Tanggapan form pre-filled!
+    const jumpToReview = (ratingVal) => {
+      closeModal('detailModal');
+      const fbApp = document.getElementById('fbApp');
+      if (fbApp) fbApp.value = app.id;
+      if (ratingVal) setStarRating(ratingVal);
+      document.getElementById('tanggapan')?.scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => document.getElementById('fbMessage')?.focus(), 450);
+    };
+    document.querySelectorAll('#detailRateStars button[data-rate]').forEach((btn) => {
+      btn.onclick = () => jumpToReview(Number(btn.getAttribute('data-rate')));
+    });
+    document.getElementById('detailWriteReviewBtn').onclick = () => jumpToReview(5);
 
     openModal('detailModal');
     refreshIcons();
@@ -1222,7 +1254,24 @@
       applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     });
 
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('mobileMenuBtn');
+    const navDrawer = document.getElementById('mobileNavDrawer');
+    if (menuBtn && navDrawer) {
+      menuBtn.addEventListener('click', () => {
+        navDrawer.classList.toggle('open');
+      });
+      navDrawer.querySelectorAll('a, button').forEach((el) => {
+        el.addEventListener('click', () => navDrawer.classList.remove('open'));
+      });
+    }
+
     // Admin toggle button
+    const footerAdminBtn = document.getElementById('footerAdminBtn');
+    if (footerAdminBtn) {
+      footerAdminBtn.addEventListener('click', () => document.getElementById('adminToggleBtn').click());
+    }
+
     document.getElementById('adminToggleBtn').addEventListener('click', () => {
       if (state.isAdmin) {
         setAdminMode(false);
@@ -1554,6 +1603,78 @@
     });
   }
 
+
+  // Mobile-only PWA Install Banner (Android prompt + iOS Safari manual hint)
+  function setupInstallBanner() {
+    const banner = document.getElementById('homeInstallBanner');
+    const titleEl = document.getElementById('homeInstallTitle');
+    const descEl = document.getElementById('homeInstallDesc');
+    const actionsEl = document.getElementById('homeInstallActions');
+    const actionBtn = document.getElementById('btnHomeInstallAction');
+    const closeBtn = document.getElementById('btnHomeInstallClose');
+    if (!banner || !closeBtn) return;
+
+    const DISMISS_KEY = 'dukunexcel_install_dismissed_v1';
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone) {
+      banner.hidden = true;
+      return;
+    }
+
+    let isDismissed = false;
+    try { isDismissed = localStorage.getItem(DISMISS_KEY) === '1'; } catch (_) {}
+    if (isDismissed) {
+      banner.hidden = true;
+      return;
+    }
+
+    let deferredPrompt = null;
+    const ua = navigator.userAgent || '';
+    const isIos = /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
+    const isSafari = isIos && /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
+
+    closeBtn.addEventListener('click', () => {
+      banner.hidden = true;
+      try { localStorage.setItem(DISMISS_KEY, '1'); } catch (_) {}
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (titleEl) titleEl.textContent = 'Pasang Dukun Excel';
+      if (descEl) descEl.textContent = 'Akses lebih cepat & nyaman langsung dari layar utama HP Anda.';
+      if (actionsEl) actionsEl.style.display = 'flex';
+      banner.hidden = false;
+    });
+
+    if (actionBtn) {
+      actionBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        try {
+          const choice = await deferredPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            banner.hidden = true;
+          }
+        } catch (_) {}
+        deferredPrompt = null;
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      banner.hidden = true;
+      deferredPrompt = null;
+    });
+
+    // iOS Safari manual hint
+    if (isSafari) {
+      if (titleEl) titleEl.textContent = 'Pasang di Layar Utama (iPhone/iPad)';
+      if (descEl) descEl.textContent = 'Ketuk tombol Bagikan di Safari lalu pilih "Tambah ke Layar Utama".';
+      if (actionsEl) actionsEl.style.display = 'none';
+      banner.hidden = false;
+    }
+  }
+
   async function init() {
     applyTheme(lsGet(STORAGE_KEYS.theme, 'dark'));
     const savedGas = lsGet(STORAGE_KEYS.gas, { url: '', key: '' });
@@ -1597,6 +1718,7 @@
     state.analytics = lsGet(STORAGE_KEYS.analytics, []);
 
     bindEvents();
+    setupInstallBanner();
     renderAll();
 
     try {

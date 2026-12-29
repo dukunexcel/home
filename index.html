@@ -6,40 +6,69 @@
   <meta name="theme-color" content="#0c1f1d" />
   <title>Dukun Excel | Etalase PWA &amp; Portofolio</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./assets/logo-dukunexcel.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- Single-line Editorial Nav -->
+  <!-- Compact Single-line Editorial Nav -->
   <nav class="site-nav" aria-label="Navigasi utama">
-    <div class="wrap">
+    <div class="wrap nav-bar">
       <a class="nav-brand" href="#beranda">
         <img src="./assets/logo-dukunexcel.png" alt="Dukun Excel" />
         <span>Dukun Excel</span>
       </a>
-      <div class="nav-links">
-        <a href="#keahlian">Keahlian</a>
+      <div class="nav-links desktop-only-links">
         <a href="#etalase">Etalase</a>
-        <a href="#pendidikan">Pendidikan</a>
-        <a href="#tanggapan">Tanggapan</a>
-        <a href="#insight">Insight</a>
+        <a href="#keahlian">Keahlian</a>
+        <a href="#pendidikan">Profil</a>
         <a href="#kontak">Kontak</a>
+        <a href="#tanggapan">Tanggapan</a>
+        <a href="#insight" class="admin-only">Insight</a>
       </div>
       <div class="nav-actions">
-        <button id="adminToggleBtn" class="admin-btn" type="button" title="Masuk / keluar Mode Admin">
-          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        <button id="adminToggleBtn" class="admin-btn admin-btn-header" type="button" title="Masuk / keluar Mode Admin">
+          <i data-lucide="lock" style="width:14px;height:14px"></i>
           <span id="adminBtnLabel">Admin</span>
         </button>
         <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Ganti tema gelap/terang">
-          <i data-lucide="moon" class="w-4 h-4"></i>
+          <i data-lucide="moon" style="width:16px;height:16px"></i>
+        </button>
+        <button id="mobileMenuBtn" class="icon-btn mobile-only-btn" type="button" aria-label="Buka menu">
+          <i data-lucide="menu" style="width:18px;height:18px"></i>
         </button>
       </div>
+    </div>
+    <div id="mobileNavDrawer" class="mobile-drawer">
+      <a href="#etalase">Etalase Aplikasi</a>
+      <a href="#keahlian">Keahlian</a>
+      <a href="#pendidikan">Profil &amp; Pendidikan</a>
+      <a href="#kontak">Kontak &amp; Minta Demo</a>
+      <a href="#tanggapan">Tanggapan</a>
+      <a href="#insight" class="admin-only">Insight (Admin)</a>
     </div>
   </nav>
 
   <main class="wrap">
+    <!-- PWA Install Banner (Khusus tampilan HP: Android prompt + iOS Safari manual hint) -->
+    <div id="homeInstallBanner" class="install-banner" hidden role="region" aria-label="Pasang aplikasi">
+      <div class="install-banner-row">
+        <img src="./icons/icon-192.png" alt="Dukun Excel" class="install-banner-icon" onerror="this.style.display='none'" />
+        <div class="install-banner-copy">
+          <p id="homeInstallTitle" class="install-banner-title">Pasang Dukun Excel</p>
+          <p id="homeInstallDesc" class="install-banner-desc">Akses lebih cepat &amp; nyaman langsung dari layar utama HP Anda.</p>
+        </div>
+        <button id="btnHomeInstallClose" type="button" class="install-banner-close" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="homeInstallActions" class="install-banner-actions">
+        <button id="btnHomeInstallAction" type="button" class="btn btn-sm install-banner-cta">Pasang Aplikasi</button>
+      </div>
+    </div>
+
     <!-- HERO -->
     <section class="hero" id="beranda">
       <div>
@@ -47,31 +76,19 @@
           <i data-lucide="map-pin" style="width:14px;height:14px"></i>
           Demak, Jawa Tengah · Admin Lembaga · Full-Stack PWA Developer · Data Analyst
         </div>
-        <h1>Aplikasi untuk pendidikan, Al-Qur’an, dan administrasi Anda</h1>
+        <h1>Aplikasi untuk Al-Qur’an, Pendidikan, Administrasi, dan Keuangan Anda</h1>
         <p class="lead">
           Saya <strong>Dukun Excel</strong>, seorang santri dengan latar belakang S1 Ekonomi &amp; S2 Hukum Ekonomi. Terbiasa membangun aplikasi untuk Tata Usaha (TU), CBT ujian, penilaian SMP/SMA/TPQ/Diniyah, serta utilitas audit keuangan.
         </p>
         <div class="hero-btns">
           <a class="btn" href="#etalase">Lihat aplikasi</a>
-          <a class="btn alt" href="#tanggapan">Beri tanggapan</a>
-          <a class="btn alt" href="#kontak">Hubungi saya</a>
+          <a class="btn alt" href="#kontak">Pesan / Minta demo</a>
         </div>
       </div>
       <div class="foto-arch">
         <img src="./assets/logo-dukunexcel.png" alt="Logo Dukun Excel" />
         <span>Dukun Excel</span>
       </div>
-    </section>
-
-    <!-- KEAHLIAN -->
-    <section id="keahlian">
-      <div class="toolbar" style="margin-bottom:16px;">
-        <h2 style="margin-bottom:0">Keahlian</h2>
-        <button id="btnEditSkills" class="btn alt btn-sm admin-only" type="button">
-          <i data-lucide="pencil" style="width:14px;height:14px"></i> Edit Keahlian
-        </button>
-      </div>
-      <div id="skillsContainer" class="skills"></div>
     </section>
 
     <!-- ETALASE APLIKASI -->
@@ -98,8 +115,8 @@
           <input id="searchInput" class="input" type="search" placeholder="Cari aplikasi, kategori, deskripsi..." />
         </div>
         <div style="font-size:12.5px; color:var(--muted);">
-          <span id="appsCountLabel">Menampilkan 0 aplikasi</span> ·
-          <span id="clicksTotalLabel">0 klik tercatat</span>
+          <span id="appsCountLabel">Menampilkan 0 aplikasi</span>
+          <span id="clicksTotalLabel" class="admin-only">0 klik tercatat</span>
         </div>
       </div>
 
@@ -110,10 +127,26 @@
       </div>
     </section>
 
+    <!-- KEAHLIAN -->
+    <section id="keahlian">
+      <div class="toolbar" style="margin-bottom:16px;">
+        <h2 style="margin-bottom:0">Keahlian</h2>
+        <button id="btnEditSkills" class="btn alt btn-sm admin-only" type="button">
+          <i data-lucide="pencil" style="width:14px;height:14px"></i> Edit Keahlian
+        </button>
+      </div>
+      <div id="skillsContainer" class="skills"></div>
+    </section>
+
     <!-- PENDIDIKAN & PENGALAMAN -->
     <section id="pendidikan">
-      <h2>Riwayat pendidikan &amp; pengalaman</h2>
-      <ol class="timeline">
+      <details class="edu-accordion">
+        <summary class="edu-summary">
+          <span class="edu-summary-title">Riwayat pendidikan &amp; pengalaman</span>
+          <i data-lucide="chevron-down" class="edu-chevron" style="width:20px;height:20px"></i>
+        </summary>
+        <div class="edu-body">
+          <ol class="timeline">
         <li>
           <b>S2, Hukum Ekonomi</b><br />
           Memperkuat perspektif regulasi, tata kelola, dan kepatuhan administrasi lembaga.
@@ -130,7 +163,22 @@
           <b>Pengalaman Proyek &amp; Publikasi</b><br />
           Merancang aplikasi Tata Usaha (TU) perkantoran, CBT ujian (SMP &amp; SMA), serta sistem penilaian SMP, SMA, TPQ, dan Diniyah. Dipublikasikan untuk umum: <strong>BUQIS</strong> &amp; <strong>Korcab Qiroati Demak</strong>; sebagian besar utilitas lain dibuat untuk kebutuhan internal &amp; pribadi.
         </li>
-      </ol>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <!-- PESAN APLIKASI / MINTA DEMO (diposisikan di atas Tanggapan) -->
+    <section id="kontak">
+      <div class="cta-card">
+        <div class="cta-badge">Layanan Pembuatan &amp; Demo</div>
+        <h2>Pesan aplikasi atau minta demo</h2>
+        <p class="lead" style="margin-bottom:20px;">Ceritakan kebutuhan sekolah, lembaga, atau keuangan &amp; administrasi harian Anda. Konsultasi awal dan demo aplikasi tersedia melalui email.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <a class="btn" href="mailto:dukunexcel@gmail.com?subject=Pesan%20Aplikasi%20%2F%20Minta%20Demo%20-%20Dukun%20Excel">Kirim email</a>
+          <button id="btnCopyEmail" class="btn alt" type="button">Salin dukunexcel@gmail.com</button>
+        </div>
+      </div>
     </section>
 
     <!-- TANGGAPAN PENGUNJUNG -->
@@ -191,7 +239,7 @@
     </section>
 
     <!-- INSIGHT PENGUNJUNG -->
-    <section id="insight">
+    <section id="insight" class="admin-only">
       <div class="toolbar">
         <div>
           <h2 style="margin-bottom:4px">Insight pengunjung</h2>
@@ -255,48 +303,95 @@
     </section>
   </main>
 
-  <footer class="wrap" id="kontak">
-    <h2>Pesan aplikasi atau minta demo</h2>
-    <p class="lead">Ceritakan kebutuhan sekolah, lembaga, atau administrasi harian Anda.</p>
-    <div style="display:flex; flex-wrap:wrap; gap:10px;">
-      <a class="btn" href="mailto:dukunexcel@gmail.com">Kirim email</a>
-      <button id="btnCopyEmail" class="btn alt" type="button">Salin dukunexcel@gmail.com</button>
+  <footer class="wrap">
+    <div style="padding-top:4px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted);">
+      <span>© Dukun Excel · Demak, Jawa Tengah</span>
+      <button id="footerAdminBtn" type="button" style="border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:12px; display:inline-flex; align-items:center; gap:5px;">
+        <i data-lucide="lock" style="width:12px;height:12px"></i> Akses Admin
+      </button>
     </div>
   </footer>
 
-  <!-- Modal Detail PWA & Album Screenshot + Video -->
-  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailAppName">
-    <div class="modal-box wide">
-      <div class="modal-head">
-        <div style="display:flex; align-items:flex-start; gap:12px; min-width:0;">
-          <div id="detailIconBox" class="ikon" style="background:var(--brand);">🚀</div>
-          <div style="min-width:0;">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <h3 id="detailAppName" class="serif" style="font-size:1.35rem;">Nama Aplikasi</h3>
-              <span id="detailBadge" class="tag brand">PWA</span>
-            </div>
-            <div id="detailCategory" style="font-size:12px; color:var(--muted); margin-top:2px;">Kategori</div>
-            <p id="detailDesc" style="font-size:13.5px; color:var(--muted); margin-top:8px;"></p>
+  <!-- Modal Detail PWA (Google Play Store Style) -->
+  <div id="detailModal" class="modal-backdrop ps-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailAppName">
+    <div class="ps-sheet">
+      <div class="ps-topbar">
+        <button class="icon-btn" type="button" data-close="detailModal" aria-label="Kembali">
+          <i data-lucide="arrow-left" style="width:18px;height:18px"></i>
+        </button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button id="detailCopyBtn" class="icon-btn" type="button" title="Salin link aplikasi" aria-label="Salin link">
+            <i data-lucide="share-2" style="width:16px;height:16px"></i>
+          </button>
+          <button id="detailEditBtn" class="icon-btn admin-only" type="button" title="Edit aplikasi & upload screenshot" aria-label="Edit">
+            <i data-lucide="pencil" style="width:16px;height:16px"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="ps-body">
+        <!-- App Identity Header -->
+        <div class="ps-header">
+          <div id="detailIconBox" class="ps-icon">🚀</div>
+          <div style="min-width:0; flex:1;">
+            <h3 id="detailAppName" class="ps-title">Nama Aplikasi</h3>
+            <div class="ps-dev">Dukun Excel</div>
+            <div id="detailCategory" class="ps-subcat">Kategori</div>
           </div>
         </div>
-        <button class="icon-btn" type="button" data-close="detailModal" aria-label="Tutup">
-          <i data-lucide="x" style="width:16px;height:16px"></i>
-        </button>
-      </div>
 
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
-        <div style="font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:6px;">
-          <i data-lucide="images" style="width:16px;height:16px;color:var(--brand)"></i>
-          Video promo &amp; album screenshot
+        <!-- 3-Column Stats Strip (Play Store style) -->
+        <div class="ps-stats">
+          <div class="ps-stat">
+            <div id="detailStatRating" class="ps-stat-val">–</div>
+            <div id="detailStatReviews" class="ps-stat-lbl">0 ulasan</div>
+          </div>
+          <div class="ps-stat-div"></div>
+          <div class="ps-stat">
+            <div id="detailBadge" class="ps-stat-val">PWA</div>
+            <div class="ps-stat-lbl">Jenis app</div>
+          </div>
+          <div class="ps-stat-div"></div>
+          <div class="ps-stat">
+            <div id="detailStatAccess" class="ps-stat-val">Publik</div>
+            <div class="ps-stat-lbl">Akses link</div>
+          </div>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button id="detailEditBtn" class="btn alt btn-sm admin-only" type="button">Edit / Tambah Foto</button>
-          <a id="detailOpenBtn" class="btn btn-sm" href="#" target="_blank" rel="noopener noreferrer">Buka aplikasi</a>
+
+        <!-- Full-Width CTA Button (like Play Store "Instal") -->
+        <a id="detailOpenBtn" class="ps-cta" href="#" target="_blank" rel="noopener noreferrer">Buka Aplikasi</a>
+
+        <!-- Video Promo (optional, compact banner above screenshots) -->
+        <div id="detailVideoWrap" style="display:none; margin-top:18px;"></div>
+
+        <!-- Horizontal Swipeable Screenshot Carousel (Play Store style!) -->
+        <div class="ps-carousel-wrap">
+          <div id="detailAlbumList" class="ps-carousel no-scrollbar"></div>
+        </div>
+
+        <!-- About Section -->
+        <div class="ps-section">
+          <div class="ps-sec-head">
+            <h4>Tentang aplikasi ini</h4>
+          </div>
+          <p id="detailDesc" class="ps-desc"></p>
+          <div id="detailChips" class="ps-chips"></div>
+        </div>
+
+        <!-- Rate this app (Play Store style) -->
+        <div class="ps-section">
+          <h4>Beri rating aplikasi ini</h4>
+          <p style="font-size:12.5px; color:var(--muted); margin-top:2px;">Sampaikan pendapat Anda tentang aplikasi ini</p>
+          <div id="detailRateStars" class="ps-rate-stars">
+            <button type="button" data-rate="1" aria-label="1 bintang"><i data-lucide="star" style="width:28px;height:28px"></i></button>
+            <button type="button" data-rate="2" aria-label="2 bintang"><i data-lucide="star" style="width:28px;height:28px"></i></button>
+            <button type="button" data-rate="3" aria-label="3 bintang"><i data-lucide="star" style="width:28px;height:28px"></i></button>
+            <button type="button" data-rate="4" aria-label="4 bintang"><i data-lucide="star" style="width:28px;height:28px"></i></button>
+            <button type="button" data-rate="5" aria-label="5 bintang"><i data-lucide="star" style="width:28px;height:28px"></i></button>
+          </div>
+          <button id="detailWriteReviewBtn" class="ps-link-btn" type="button">Tulis ulasan</button>
         </div>
       </div>
-
-      <div id="detailVideoWrap" style="display:none; margin-bottom:14px;"></div>
-      <div id="detailAlbumList" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
   </div>
 

@@ -1,17 +1,30 @@
 {
-  "name": "Etalase PWA — Dukun Excel",
-  "short_name": "PWA Hub",
-  "description": "Kumpulan PWA, utilitas web, dan shortcut aplikasi harian karya Dukun Excel.",
+  "name": "Dukun Excel — Etalase PWA",
+  "short_name": "Dukun Excel",
+  "description": "Etalase aplikasi PWA untuk Al-Qur'an, Pendidikan, Administrasi, dan Keuangan karya Dukun Excel.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0c1f1d",
   "theme_color": "#0c1f1d",
   "icons": [
     {
-      "src": "./assets/logo-dukunexcel.png",
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
