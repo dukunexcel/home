@@ -2,357 +2,233 @@
 <html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1b3027" />
-  <title>Etalase PWA — Dukun Excel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d5c52" />
+  <title>Dukun Excel | Etalase PWA &amp; Portofolio</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./assets/logo-dukunexcel.png" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- Header -->
-  <header class="app-header">
-    <div class="container-max header-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <img src="./assets/logo-dukunexcel.png" alt="Dukun Excel" class="w-full h-full object-cover" />
-        </div>
-        <div style="min-width:0">
-          <div class="brand-title">Etalase PWA</div>
-          <div class="brand-sub">Dukun Excel · Demak</div>
-        </div>
+  <!-- Single-line Editorial Nav -->
+  <nav class="site-nav" aria-label="Navigasi utama">
+    <div class="wrap">
+      <a class="nav-brand" href="#beranda">
+        <img src="./assets/logo-dukunexcel.png" alt="Dukun Excel" />
+        <span>Dukun Excel</span>
+      </a>
+      <div class="nav-links">
+        <a href="#keahlian">Keahlian</a>
+        <a href="#etalase">Etalase</a>
+        <a href="#pendidikan">Pendidikan</a>
+        <a href="#tanggapan">Tanggapan</a>
+        <a href="#insight">Insight</a>
+        <a href="#kontak">Kontak</a>
       </div>
-
-      <nav class="nav-pills desktop-nav" aria-label="Navigasi utama">
-        <button class="nav-pill active" data-tab="etalase" type="button">
-          <i data-lucide="layout-grid" class="w-4 h-4"></i> Etalase
-        </button>
-        <button class="nav-pill" data-tab="profil" type="button">
-          <i data-lucide="user-round" class="w-4 h-4"></i> Profil
-        </button>
-        <button class="nav-pill" data-tab="tanggapan" type="button">
-          <i data-lucide="message-square-heart" class="w-4 h-4"></i> Tanggapan
-        </button>
-        <button class="nav-pill" data-tab="insight" type="button">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Insight
-        </button>
-      </nav>
-
-      <div class="header-actions">
-        <button id="adminToggleBtn" class="admin-btn" type="button" title="Masuk atau keluar Mode Admin">
+      <div class="nav-actions">
+        <button id="adminToggleBtn" class="admin-btn" type="button" title="Masuk / keluar Mode Admin">
           <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-          <span class="admin-text" id="adminBtnLabel">Admin</span>
+          <span id="adminBtnLabel">Admin</span>
         </button>
         <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Ganti tema gelap/terang">
           <i data-lucide="moon" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
-  </header>
+  </nav>
 
-  <main class="container-max" style="padding-bottom: 48px;">
-    <!-- TAB 1: ETALASE -->
-    <section id="tab-etalase" class="tab-panel active">
-      <div class="hero-card">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 relative z-10">
-          <div>
-            <div class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full mb-3" style="background:rgba(203,217,181,0.18); color:#e4edd6;">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              Karya Dukun Excel · Shortcut PWA &amp; Web Tool
-            </div>
-            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">
-              Kumpulan PWA &amp; Aplikasi Harian
-            </h1>
-            <p class="text-sm mt-2 max-w-2xl" style="color:#d6e3cb;">
-              Akses cepat aplikasi pendidikan, administrasi lembaga, CBT, dan utilitas audit keuangan. Klik <strong>Album &amp; Detail</strong> pada tiap kartu untuk melihat screenshot fitur sebelum membuka aplikasi.
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2 shrink-0">
-            <button id="btnAddApp" class="btn btn-cyan admin-only" type="button">
-              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Shortcut
-            </button>
-            <button id="btnGoProfile" class="btn" type="button" style="background:rgba(201,162,75,0.22); color:#f7e4b2; border-color:rgba(201,162,75,0.4);">
-              <i data-lucide="user-round" class="w-4 h-4"></i> Tentang Saya
-            </button>
-            <button id="btnGoFeedback" class="btn" type="button" style="background:rgba(244,247,240,0.14); color:#f4f7f0; border-color:rgba(244,247,240,0.24);">
-              <i data-lucide="message-square" class="w-4 h-4"></i> Tanggapan
-            </button>
-          </div>
+  <main class="wrap">
+    <!-- HERO -->
+    <section class="hero" id="beranda">
+      <div>
+        <div class="hero-meta">
+          <i data-lucide="map-pin" style="width:14px;height:14px"></i>
+          Demak, Jawa Tengah · Admin Lembaga · Full-Stack PWA Developer · Data Analyst
+        </div>
+        <h1>Aplikasi untuk pendidikan, Al-Qur’an, dan administrasi Anda</h1>
+        <p class="lead">
+          Saya <strong>Dukun Excel</strong>, seorang santri dengan latar belakang S1 Ekonomi &amp; S2 Hukum Ekonomi. Terbiasa membangun aplikasi untuk Tata Usaha (TU), CBT ujian, penilaian SMP/SMA/TPQ/Diniyah, serta utilitas audit keuangan.
+        </p>
+        <div class="hero-btns">
+          <a class="btn" href="#etalase">Lihat aplikasi</a>
+          <a class="btn alt" href="#tanggapan">Beri tanggapan</a>
+          <a class="btn alt" href="#kontak">Hubungi saya</a>
         </div>
       </div>
-
-      <!-- Search & Filter Bar -->
-      <div class="mt-5 flex flex-col gap-3">
-        <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
-          <div class="relative flex-1 max-w-md">
-            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color:var(--text-muted)"></i>
-            <input id="searchInput" class="input" style="padding-left:36px" type="search" placeholder="Cari aplikasi, kategori, atau deskripsi..." />
-          </div>
-          <div class="flex items-center gap-2 flex-wrap admin-only">
-            <button id="btnExportJson" class="btn btn-secondary btn-sm" type="button" title="Unduh apps.json untuk repo GitHub">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export JSON
-            </button>
-            <button id="btnImportJson" class="btn btn-secondary btn-sm" type="button" title="Impor file apps.json">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import JSON
-            </button>
-            <input id="importFileInput" type="file" accept=".json,application/json" hidden />
-          </div>
-        </div>
-
-        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-      </div>
-
-      <!-- Count Info -->
-      <div class="mt-3 mb-3 flex items-center justify-between text-xs font-medium" style="color:var(--text-muted)">
-        <span id="appsCountLabel">Menampilkan 0 aplikasi</span>
-        <span id="clicksTotalLabel">0 klik tercatat</span>
-      </div>
-
-      <!-- Grid -->
-      <div id="appsGrid" class="apps-grid"></div>
-      <div id="appsEmpty" class="card p-10 text-center mt-4" style="display:none">
-        <p class="font-bold text-base">Tidak ada aplikasi yang cocok</p>
-        <p class="text-sm mt-1" style="color:var(--text-muted)">Coba ubah kata kunci pencarian atau pilih kategori Semua.</p>
+      <div class="foto-arch">
+        <img src="./assets/logo-dukunexcel.png" alt="Logo Dukun Excel" />
+        <span>Dukun Excel</span>
       </div>
     </section>
 
-    <!-- TAB 2: PROFIL PORTOFOLIO -->
-    <section id="tab-profil" class="tab-panel">
-      <div class="hero-card">
-        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10 text-center sm:text-left">
-          <img src="./assets/logo-dukunexcel.png" alt="Avatar Dukun Excel" class="profile-avatar" />
-          <div class="flex-1 min-w-0">
-            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full mb-2" style="background:rgba(201,162,75,0.22); color:#f7e4b2;">
-              <i data-lucide="map-pin" class="w-3 h-3"></i> Demak, Jawa Tengah
-            </div>
-            <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">Dukun Excel</h2>
-            <p class="text-sm font-semibold mt-1" style="color:#cbd9b5;">
-              Admin Lembaga · Full-Stack PWA Developer · Data Analyst
-            </p>
-            <p class="text-sm mt-3 max-w-2xl leading-relaxed" style="color:#e4edd6;">
-              Seorang santri dengan latar belakang pendidikan formal hingga jenjang <strong>S2</strong> (S1 Ekonomi &amp; S2 Hukum Ekonomi). Terbiasa memadukan ketelitian administrasi, analisis data, dan rekayasa aplikasi praktis untuk kebutuhan lembaga pendidikan serta operasional harian.
-            </p>
-            <div class="mt-4 flex flex-wrap gap-2 justify-center sm:justify-start">
-              <button id="btnCopyEmail" class="btn btn-cyan btn-sm" type="button">
-                <i data-lucide="mail" class="w-3.5 h-3.5"></i> dukunexcel@gmail.com
-              </button>
-              <button class="btn btn-sm" type="button" data-tab="etalase" style="background:rgba(244,247,240,0.14); color:#f4f7f0; border-color:rgba(244,247,240,0.25);">
-                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Lihat Etalase PWA
-              </button>
-            </div>
-          </div>
+    <!-- KEAHLIAN -->
+    <section id="keahlian">
+      <h2>Keahlian</h2>
+      <div id="skillsContainer" class="skills"></div>
+    </section>
+
+    <!-- ETALASE APLIKASI -->
+    <section id="etalase">
+      <div class="toolbar">
+        <h2 style="margin-bottom:0">Etalase aplikasi</h2>
+        <div class="admin-only" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btnAddApp" class="btn btn-sm" type="button">
+            <i data-lucide="plus" style="width:14px;height:14px"></i> Tambah Shortcut
+          </button>
+          <button id="btnExportJson" class="btn alt btn-sm" type="button">
+            <i data-lucide="download" style="width:14px;height:14px"></i> Export JSON
+          </button>
+          <button id="btnImportJson" class="btn alt btn-sm" type="button">
+            <i data-lucide="upload" style="width:14px;height:14px"></i> Import JSON
+          </button>
+          <input id="importFileInput" type="file" accept=".json,application/json" hidden />
         </div>
       </div>
 
-      <!-- Highlight Experience & Education -->
-      <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="card p-5">
-          <div class="flex items-center gap-2.5 mb-3">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--surface-alt); color:var(--primary)">
-              <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-            </div>
-            <h3 class="text-base font-extrabold">Latar Belakang Pendidikan</h3>
-          </div>
-          <ul class="space-y-2.5 text-sm" style="color:var(--text-muted)">
-            <li class="flex items-start gap-2.5">
-              <span class="badge-tag badge-gold shrink-0 mt-0.5">S2</span>
-              <div><strong style="color:var(--text)">Magister Hukum Ekonomi</strong> — Memperkuat cara pandang regulasi, tata kelola, dan kepatuhan administrasi.</div>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="badge-tag shrink-0 mt-0.5">S1</span>
-              <div><strong style="color:var(--text)">Sarjana Ekonomi</strong> — Dasar analisis data, keuangan, akuntansi, dan efisiensi proses.</div>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="badge-tag badge-pwa shrink-0 mt-0.5">Santri</span>
-              <div><strong style="color:var(--text)">Pesantren &amp; Madrasah</strong> — Basis nilai disiplin, ketekunan, dan pengembangan aplikasi Qur'an/Diniyah.</div>
-            </li>
-          </ul>
+      <div class="toolbar">
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input id="searchInput" class="input" type="search" placeholder="Cari aplikasi, kategori, deskripsi..." />
         </div>
-
-        <div class="card p-5">
-          <div class="flex items-center gap-2.5 mb-3">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--cyan-soft); color:var(--cyan)">
-              <i data-lucide="briefcase" class="w-5 h-5"></i>
-            </div>
-            <h3 class="text-base font-extrabold">Sorotan Pengalaman</h3>
-          </div>
-          <p class="text-sm leading-relaxed" style="color:var(--text-muted)">
-            Berpengalaman merancang dan membangun sistem operasional sekolah—khususnya <strong style="color:var(--text)">Tata Usaha (TU) perkantoran</strong>, <strong style="color:var(--text)">CBT ujian (SMP &amp; SMA)</strong>, serta <strong style="color:var(--text)">sistem penilaian</strong> untuk jenjang SMP, SMA, TPQ, dan Diniyah.
-          </p>
-          <div class="mt-3 pt-3 border-t flex flex-wrap gap-2" style="border-color:var(--border)">
-            <span class="badge-tag badge-pwa">Publik: BUQIS</span>
-            <span class="badge-tag badge-pwa">Publik: Korcab Qiroati</span>
-            <span class="badge-tag">TU &amp; Perkantoran</span>
-            <span class="badge-tag">CBT SMP/SMA</span>
-            <span class="badge-tag">Penilaian TPQ &amp; Diniyah</span>
-          </div>
+        <div style="font-size:12.5px; color:var(--muted);">
+          <span id="appsCountLabel">Menampilkan 0 aplikasi</span> ·
+          <span id="clicksTotalLabel">0 klik tercatat</span>
         </div>
       </div>
 
-      <!-- Skills Section -->
-      <div class="mt-5">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-lg font-extrabold">Skala Keahlian</h3>
-          <span class="text-xs font-semibold" style="color:var(--text-muted)">Skala 1 – 10 (penilaian mandiri)</span>
-        </div>
-        <div id="skillsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="categoryChips" class="filter"></div>
+      <div id="appsGrid" class="grid"></div>
+      <div id="appsEmpty" class="panel" style="display:none; text-align:center; color:var(--muted); margin-top:12px;">
+        Tidak ada aplikasi yang cocok dengan pencarian atau filter ini.
       </div>
     </section>
 
-    <!-- TAB 3: TANGGAPAN PENGUNJUNG -->
-    <section id="tab-tanggapan" class="tab-panel">
-      <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Form -->
-        <div class="lg:col-span-5 card p-5">
-          <div class="flex items-center gap-2.5 mb-3">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:var(--cyan-soft); color:var(--cyan);">
-              <i data-lucide="message-square-plus" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h2 class="text-lg font-extrabold leading-tight">Kirim Tanggapan</h2>
-              <p class="text-xs" style="color:var(--text-muted)">Saran, apresiasi, atau laporan bug sangat membantu pengembangan.</p>
-            </div>
-          </div>
+    <!-- PENDIDIKAN & PENGALAMAN -->
+    <section id="pendidikan">
+      <h2>Riwayat pendidikan &amp; pengalaman</h2>
+      <ol class="timeline">
+        <li>
+          <b>S2, Hukum Ekonomi</b><br />
+          Memperkuat perspektif regulasi, tata kelola, dan kepatuhan administrasi lembaga.
+        </li>
+        <li>
+          <b>S1, Ekonomi</b><br />
+          Dasar analisis data, keuangan, akuntansi, dan efisiensi proses kerja.
+        </li>
+        <li>
+          <b>Santri, Pesantren &amp; Madrasah</b><br />
+          Fondasi pengembangan aplikasi Al-Qur’an, tahfidh, dan pembelajaran Diniyah.
+        </li>
+        <li>
+          <b>Pengalaman Proyek &amp; Publikasi</b><br />
+          Merancang aplikasi Tata Usaha (TU) perkantoran, CBT ujian (SMP &amp; SMA), serta sistem penilaian SMP, SMA, TPQ, dan Diniyah. Dipublikasikan untuk umum: <strong>BUQIS</strong> &amp; <strong>Korcab Qiroati Demak</strong>; sebagian besar utilitas lain dibuat untuk kebutuhan internal &amp; pribadi.
+        </li>
+      </ol>
+    </section>
 
-          <form id="feedbackForm" class="space-y-3.5 mt-4">
+    <!-- TANGGAPAN PENGUNJUNG -->
+    <section id="tanggapan">
+      <h2>Tanggapan pengunjung</h2>
+      <div class="two-col">
+        <div class="panel">
+          <h3 style="margin-bottom:4px">Kirim masukan</h3>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Saran, apresiasi, atau laporan bug sangat membantu pengembangan.</p>
+          <form id="feedbackForm" class="form-stack">
             <div>
               <label class="field-label" for="fbName">Nama (opsional)</label>
               <input id="fbName" class="input" type="text" maxlength="80" placeholder="Misal: Ahmad / Anonim" />
             </div>
-
             <div>
               <label class="field-label" for="fbApp">Aplikasi yang ditanggapi</label>
               <select id="fbApp" class="select"></select>
             </div>
-
             <div>
               <label class="field-label">Rating</label>
-              <div class="flex items-center gap-1" id="starPicker" role="radiogroup" aria-label="Pilih rating bintang">
-                <button type="button" class="star-btn active" data-value="1" aria-label="1 bintang"><i data-lucide="star" class="w-6 h-6 fill-current"></i></button>
-                <button type="button" class="star-btn active" data-value="2" aria-label="2 bintang"><i data-lucide="star" class="w-6 h-6 fill-current"></i></button>
-                <button type="button" class="star-btn active" data-value="3" aria-label="3 bintang"><i data-lucide="star" class="w-6 h-6 fill-current"></i></button>
-                <button type="button" class="star-btn active" data-value="4" aria-label="4 bintang"><i data-lucide="star" class="w-6 h-6 fill-current"></i></button>
-                <button type="button" class="star-btn active" data-value="5" aria-label="5 bintang"><i data-lucide="star" class="w-6 h-6 fill-current"></i></button>
-                <span id="ratingText" class="text-xs font-bold ml-2" style="color:var(--text-muted)">5 / 5</span>
+              <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Pilih rating">
+                <button type="button" class="star-btn active" data-value="1"><i data-lucide="star" style="width:22px;height:22px;fill:currentColor"></i></button>
+                <button type="button" class="star-btn active" data-value="2"><i data-lucide="star" style="width:22px;height:22px;fill:currentColor"></i></button>
+                <button type="button" class="star-btn active" data-value="3"><i data-lucide="star" style="width:22px;height:22px;fill:currentColor"></i></button>
+                <button type="button" class="star-btn active" data-value="4"><i data-lucide="star" style="width:22px;height:22px;fill:currentColor"></i></button>
+                <button type="button" class="star-btn active" data-value="5"><i data-lucide="star" style="width:22px;height:22px;fill:currentColor"></i></button>
+                <span id="ratingText" style="font-size:12.5px; font-weight:700; color:var(--muted); margin-left:6px">5 / 5</span>
               </div>
             </div>
-
             <div>
               <label class="field-label" for="fbMessage">Pesan / Saran</label>
-              <textarea id="fbMessage" class="textarea" maxlength="1000" required placeholder="Tulis pengalaman Anda, ide fitur baru, atau kendala yang ditemukan..."></textarea>
+              <textarea id="fbMessage" class="textarea" maxlength="1000" required placeholder="Tulis pengalaman, ide fitur, atau kendala yang ditemukan..."></textarea>
             </div>
-
-            <button id="fbSubmitBtn" class="btn btn-primary w-full" type="submit">
-              <i data-lucide="send" class="w-4 h-4"></i> Kirim Tanggapan
-            </button>
-            <p id="fbStorageHint" class="text-[11px] text-center" style="color:var(--text-muted)">
+            <button id="fbSubmitBtn" class="btn" type="submit">Kirim tanggapan</button>
+            <p id="fbStorageHint" style="font-size:11.5px; color:var(--muted); text-align:center;">
               Tersimpan di browser lokal. Hubungkan Apps Script di Mode Admin untuk menyimpan ke Google Sheets.
             </p>
           </form>
         </div>
 
-        <!-- List -->
-        <div class="lg:col-span-7 flex flex-col gap-3">
-          <div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="text-3xl font-extrabold" id="avgRatingPublic">–</div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="panel" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:14px 16px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div id="avgRatingPublic" style="font-family:Georgia,serif; font-size:2rem; font-weight:700; line-height:1;">–</div>
               <div>
-                <div class="text-xs font-bold">Rata-rata Penilaian</div>
-                <div class="text-xs" style="color:var(--text-muted)" id="totalFeedbackPublic">0 tanggapan masuk</div>
+                <div style="font-size:13px; font-weight:700;">Rata-rata penilaian</div>
+                <div id="totalFeedbackPublic" style="font-size:12px; color:var(--muted);">0 tanggapan masuk</div>
               </div>
             </div>
-            <select id="fbFilterApp" class="select sm:w-52"></select>
+            <select id="fbFilterApp" class="select" style="max-width:210px;"></select>
           </div>
-
-          <div id="feedbackList" class="flex flex-col gap-3"></div>
-          <div id="feedbackEmpty" class="card p-8 text-center" style="display:none">
-            <p class="font-bold text-sm">Belum ada tanggapan</p>
-            <p class="text-xs mt-1" style="color:var(--text-muted)">Jadilah yang pertama memberikan masukan untuk etalase ini.</p>
+          <div id="feedbackList" style="display:flex; flex-direction:column; gap:10px;"></div>
+          <div id="feedbackEmpty" class="panel" style="display:none; text-align:center; color:var(--muted); font-size:13.5px;">
+            Belum ada tanggapan. Jadilah yang pertama memberikan masukan.
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: INSIGHT PENGUNJUNG -->
-    <section id="tab-insight" class="tab-panel">
-      <div class="mt-5 flex flex-col md:flex-row md:items-center justify-between gap-3 card p-4">
+    <!-- INSIGHT PENGUNJUNG -->
+    <section id="insight">
+      <div class="toolbar">
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-lg font-extrabold">Insight Pengunjung</h2>
-            <span id="insightSourceBadge" class="badge-tag badge-pwa">Ringkasan Publik</span>
-          </div>
-          <p class="text-xs mt-0.5" style="color:var(--text-muted)">
-            Statistik klik &amp; rating bersifat publik. Tren detail harian, moderasi tanggapan, dan koneksi database khusus <strong>Mode Admin</strong>.
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-2 admin-only">
-          <button id="btnOpenGasModal" class="btn btn-cyan btn-sm" type="button">
-            <i data-lucide="database" class="w-3.5 h-3.5"></i> Koneksi Sheets (GAS)
-          </button>
-          <button id="btnSyncNow" class="btn btn-secondary btn-sm" type="button">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkronkan
-          </button>
-          <button id="btnExportCsv" class="btn btn-secondary btn-sm" type="button">
-            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Export CSV
-          </button>
-        </div>
-      </div>
-
-      <!-- KPI -->
-      <div class="kpi-grid mt-4">
-        <div class="card kpi-card green">
-          <div class="text-xs font-semibold" style="color:var(--text-muted)">Total Kunjungan</div>
-          <div class="text-2xl font-extrabold mt-1" id="kpiVisits">0</div>
-          <div class="text-[11px] mt-0.5" style="color:var(--text-muted)">Sesi tercatat</div>
-        </div>
-        <div class="card kpi-card">
-          <div class="text-xs font-semibold" style="color:var(--text-muted)">Total Klik Shortcut</div>
-          <div class="text-2xl font-extrabold mt-1" id="kpiClicks">0</div>
-          <div class="text-[11px] mt-0.5" style="color:var(--text-muted)">Pembukaan aplikasi</div>
-        </div>
-        <div class="card kpi-card sage">
-          <div class="text-xs font-semibold" style="color:var(--text-muted)">Total Tanggapan</div>
-          <div class="text-2xl font-extrabold mt-1" id="kpiFeedback">0</div>
-          <div class="text-[11px] mt-0.5" style="color:var(--text-muted)">Ulasan &amp; laporan</div>
-        </div>
-        <div class="card kpi-card amber">
-          <div class="text-xs font-semibold" style="color:var(--text-muted)">Rata-rata Rating</div>
-          <div class="text-2xl font-extrabold mt-1" id="kpiRating">0.0</div>
-          <div class="text-[11px] mt-0.5" style="color:var(--text-muted)">Skala 1 – 5 bintang</div>
-        </div>
-      </div>
-
-      <!-- Public Charts -->
-      <div class="charts-grid mt-4">
-        <div class="card p-4">
-          <div class="text-sm font-bold mb-2">Aplikasi Paling Sering Diklik</div>
-          <div class="relative h-64">
-            <canvas id="chartClicks"></canvas>
+          <h2 style="margin-bottom:4px">Insight pengunjung</h2>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--muted);">
+            <span id="insightSourceBadge" class="tag brand">Ringkasan Publik</span>
+            <span>Statistik klik &amp; rating bersifat publik. Tren harian &amp; moderasi khusus Mode Admin.</span>
           </div>
         </div>
-        <div class="card p-4">
-          <div class="text-sm font-bold mb-2">Distribusi Rating Pengunjung</div>
-          <div class="relative h-64">
-            <canvas id="chartRating"></canvas>
-          </div>
+        <div class="admin-only" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btnOpenGasModal" class="btn btn-sm" type="button">Koneksi Sheets (GAS)</button>
+          <button id="btnSyncNow" class="btn alt btn-sm" type="button">Sinkronkan</button>
+          <button id="btnExportCsv" class="btn alt btn-sm" type="button">Export CSV</button>
         </div>
       </div>
 
-      <!-- Admin-only Detail Trend & Moderation -->
-      <div class="card p-4 mt-4 admin-only">
-        <div class="text-sm font-bold mb-2">Aktivitas 7 Hari Terakhir (Khusus Admin)</div>
-        <div class="relative h-64">
-          <canvas id="chartTrend"></canvas>
+      <div class="kpi-grid">
+        <div class="kpi-box brand-top"><div class="kpi-label">Total kunjungan</div><div class="kpi-val" id="kpiVisits">0</div></div>
+        <div class="kpi-box"><div class="kpi-label">Total klik shortcut</div><div class="kpi-val" id="kpiClicks">0</div></div>
+        <div class="kpi-box brand-top"><div class="kpi-label">Total tanggapan</div><div class="kpi-val" id="kpiFeedback">0</div></div>
+        <div class="kpi-box"><div class="kpi-label">Rata-rata rating</div><div class="kpi-val" id="kpiRating">0.0</div></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="panel">
+          <h3 style="margin-bottom:10px; font-size:14px;">Aplikasi paling sering diklik</h3>
+          <div class="chart-box"><canvas id="chartClicks"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3 style="margin-bottom:10px; font-size:14px;">Distribusi rating</h3>
+          <div class="chart-box"><canvas id="chartRating"></canvas></div>
         </div>
       </div>
 
-      <div class="card mt-4 overflow-hidden admin-only">
-        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b" style="border-color:var(--border)">
-          <div class="text-sm font-bold">Daftar Review &amp; Moderasi Tanggapan (Admin)</div>
-          <input id="insightSearch" class="input sm:w-64" type="search" placeholder="Cari nama, aplikasi, pesan..." />
+      <div class="panel admin-only" style="margin-bottom:16px;">
+        <h3 style="margin-bottom:10px; font-size:14px;">Aktivitas 7 hari terakhir (Admin)</h3>
+        <div class="chart-box"><canvas id="chartTrend"></canvas></div>
+      </div>
+
+      <div class="panel admin-only" style="padding:0; overflow:hidden;">
+        <div style="padding:14px 16px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <h3 style="font-size:14px;">Review &amp; moderasi tanggapan (Admin)</h3>
+          <input id="insightSearch" class="input" type="search" style="max-width:260px;" placeholder="Cari nama, aplikasi, pesan..." />
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -374,95 +250,83 @@
     </section>
   </main>
 
-  <!-- Mobile Bottom Nav Capsule -->
-  <nav class="mobile-bottom-nav" aria-label="Navigasi bawah mobile">
-    <button class="nav-pill active" data-tab="etalase" type="button">
-      <i data-lucide="layout-grid" class="w-4 h-4"></i> Etalase
-    </button>
-    <button class="nav-pill" data-tab="profil" type="button">
-      <i data-lucide="user-round" class="w-4 h-4"></i> Profil
-    </button>
-    <button class="nav-pill" data-tab="tanggapan" type="button">
-      <i data-lucide="message-square-heart" class="w-4 h-4"></i> Tanggapan
-    </button>
-    <button class="nav-pill" data-tab="insight" type="button">
-      <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Insight
-    </button>
-  </nav>
+  <footer class="wrap" id="kontak">
+    <h2>Pesan aplikasi atau minta demo</h2>
+    <p class="lead">Ceritakan kebutuhan sekolah, lembaga, atau administrasi harian Anda.</p>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <a class="btn" href="mailto:dukunexcel@gmail.com">Kirim email</a>
+      <button id="btnCopyEmail" class="btn alt" type="button">Salin dukunexcel@gmail.com</button>
+    </div>
+  </footer>
 
-  <!-- Modal Detail PWA & Album Screenshot (Foto + Caption Samping) -->
+  <!-- Modal Detail PWA & Album Screenshot + Video -->
   <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailAppName">
     <div class="modal-box wide">
-      <div class="flex items-start justify-between gap-3 pb-4 border-b" style="border-color:var(--border)">
-        <div class="flex items-start gap-3.5 min-w-0">
-          <div id="detailIconBox" class="app-icon-box" style="background:#1b3027; color:#fff;">🚀</div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="detailAppName" class="text-xl font-extrabold leading-tight">Nama Aplikasi</h3>
-              <span id="detailBadge" class="badge-tag badge-pwa">PWA</span>
+      <div class="modal-head">
+        <div style="display:flex; align-items:flex-start; gap:12px; min-width:0;">
+          <div id="detailIconBox" class="ikon" style="background:var(--brand);">🚀</div>
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h3 id="detailAppName" class="serif" style="font-size:1.35rem;">Nama Aplikasi</h3>
+              <span id="detailBadge" class="tag brand">PWA</span>
             </div>
-            <div id="detailCategory" class="text-xs font-semibold mt-0.5" style="color:var(--text-muted)">Kategori</div>
-            <p id="detailDesc" class="text-sm mt-2 leading-relaxed" style="color:var(--text-muted)"></p>
+            <div id="detailCategory" style="font-size:12px; color:var(--muted); margin-top:2px;">Kategori</div>
+            <p id="detailDesc" style="font-size:13.5px; color:var(--muted); margin-top:8px;"></p>
           </div>
         </div>
-        <button class="icon-btn shrink-0" type="button" data-close="detailModal" aria-label="Tutup">
-          <i data-lucide="x" class="w-4 h-4"></i>
+        <button class="icon-btn" type="button" data-close="detailModal" aria-label="Tutup">
+          <i data-lucide="x" style="width:16px;height:16px"></i>
         </button>
       </div>
 
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <div class="text-sm font-extrabold flex items-center gap-2">
-          <i data-lucide="images" class="w-4 h-4" style="color:var(--cyan)"></i>
-          Album Screenshot &amp; Penjelasan Fitur
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+        <div style="font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:6px;">
+          <i data-lucide="images" style="width:16px;height:16px;color:var(--brand)"></i>
+          Video promo &amp; album screenshot
         </div>
-        <div class="flex items-center gap-2">
-          <button id="detailEditBtn" class="btn btn-secondary btn-sm admin-only" type="button">
-            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit / Tambah Foto
-          </button>
-          <a id="detailOpenBtn" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer">
-            Buka Aplikasi <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          </a>
+        <div style="display:flex; gap:8px;">
+          <button id="detailEditBtn" class="btn alt btn-sm admin-only" type="button">Edit / Tambah Foto</button>
+          <a id="detailOpenBtn" class="btn btn-sm" href="#" target="_blank" rel="noopener noreferrer">Buka aplikasi</a>
         </div>
       </div>
 
-      <div id="detailVideoWrap" class="mt-3" style="display:none"></div>
-      <div id="detailAlbumList" class="mt-3 flex flex-col gap-3"></div>
+      <div id="detailVideoWrap" style="display:none; margin-bottom:14px;"></div>
+      <div id="detailAlbumList" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
   </div>
 
   <!-- Lightbox Zoom Screenshot -->
   <div id="lightboxModal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Zoom Screenshot">
-    <div class="w-full max-w-5xl flex items-center justify-between text-white">
-      <div id="lightboxCounter" class="text-xs font-semibold opacity-80">1 / 1</div>
-      <button id="lightboxCloseBtn" class="icon-btn" type="button" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.22);" aria-label="Tutup zoom">
-        <i data-lucide="x" class="w-4 h-4"></i>
+    <div style="width:100%; max-width:1060px; display:flex; align-items:center; justify-content:space-between; color:#fff;">
+      <div id="lightboxCounter" style="font-size:12.5px; opacity:0.85;">1 / 1</div>
+      <button id="lightboxCloseBtn" class="icon-btn" type="button" aria-label="Tutup zoom">
+        <i data-lucide="x" style="width:16px;height:16px"></i>
       </button>
     </div>
-    <div class="flex items-center justify-center gap-3 w-full">
-      <button id="lightboxPrevBtn" class="icon-btn shrink-0" type="button" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.22);" aria-label="Foto sebelumnya">
-        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+    <div style="display:flex; align-items:center; justify-content:center; gap:12px; width:100%;">
+      <button id="lightboxPrevBtn" class="icon-btn" type="button" aria-label="Foto sebelumnya">
+        <i data-lucide="chevron-left" style="width:18px;height:18px"></i>
       </button>
       <img id="lightboxImg" class="lightbox-img" src="" alt="Screenshot zoom" />
-      <button id="lightboxNextBtn" class="icon-btn shrink-0" type="button" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.22);" aria-label="Foto berikutnya">
-        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+      <button id="lightboxNextBtn" class="icon-btn" type="button" aria-label="Foto berikutnya">
+        <i data-lucide="chevron-right" style="width:18px;height:18px"></i>
       </button>
     </div>
-    <p id="lightboxCaption" class="text-sm text-center max-w-2xl" style="color:#e4edd6;"></p>
+    <p id="lightboxCaption" style="font-size:13.5px; color:#e8f2f0; text-align:center; max-width:640px;"></p>
   </div>
 
   <!-- Modal Tambah / Edit App (Admin Only) -->
   <div id="appModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
     <div class="modal-box wide">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="appModalTitle" class="text-lg font-extrabold">Tambah Shortcut PWA</h3>
+      <div class="modal-head">
+        <h3 id="appModalTitle" class="serif" style="font-size:1.25rem;">Tambah Shortcut PWA</h3>
         <button class="icon-btn" type="button" data-close="appModal" aria-label="Tutup">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <i data-lucide="x" style="width:16px;height:16px"></i>
         </button>
       </div>
-
-      <form id="appForm" class="space-y-3">
+      <form id="appForm" class="form-stack">
         <input id="appEditId" type="hidden" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="form-row-2">
           <div>
             <label class="field-label" for="appName">Nama Aplikasi *</label>
             <input id="appName" class="input" required placeholder="Misal: Fun Tahfidh" />
@@ -479,26 +343,26 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
+        <div class="form-row-2">
+          <div>
             <label class="field-label" for="appUrl">URL / Link Shortcut *</label>
             <input id="appUrl" class="input" type="url" required placeholder="https://dukunexcel.github.io/..." />
           </div>
           <div>
             <label class="field-label" for="appVisibility">Akses Link</label>
             <select id="appVisibility" class="select">
-              <option value="public">Publik</option>
-              <option value="private">Privat (Admin saja)</option>
+              <option value="public">Publik (semua bisa buka)</option>
+              <option value="private">Privat (Admin saja; foto/video publik)</option>
             </select>
           </div>
         </div>
 
         <div>
           <label class="field-label" for="appVideoUrl">URL Video Promo / Iklan APK (opsional)</label>
-          <input id="appVideoUrl" class="input" type="text" placeholder="Link YouTube/Shorts, Google Drive, atau ./assets/videos/demo.mp4" />
+          <input id="appVideoUrl" class="input" type="text" placeholder="YouTube/Shorts, Google Drive, atau ./assets/videos/demo.mp4" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="form-row-2">
           <div>
             <label class="field-label" for="appCategory">Kategori</label>
             <input id="appCategory" class="input" list="categoryList" placeholder="Pendidikan & Qur'an" />
@@ -517,52 +381,45 @@
 
         <div>
           <label class="field-label" for="appDesc">Deskripsi Singkat</label>
-          <textarea id="appDesc" class="textarea" style="min-height:68px" placeholder="Jelaskan kegunaan aplikasi secara ringkas..."></textarea>
+          <textarea id="appDesc" class="textarea" style="min-height:66px;" placeholder="Jelaskan kegunaan aplikasi secara ringkas..."></textarea>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+        <div class="form-row-3" style="align-items:end;">
           <div>
             <label class="field-label" for="appIconType">Tipe Ikon</label>
             <select id="appIconType" class="select">
               <option value="emoji">Emoji</option>
-              <option value="image">URL Gambar / Icon</option>
+              <option value="image">URL / Path Ikon</option>
             </select>
           </div>
           <div>
             <label class="field-label" for="appIconValue">Isi Emoji / URL Icon</label>
-            <input id="appIconValue" class="input" placeholder="🚀 atau https://..." />
+            <input id="appIconValue" class="input" placeholder="🚀 atau ./assets/icons/..." />
           </div>
           <div>
             <label class="field-label" for="appAccent">Warna Latar Ikon</label>
-            <input id="appAccent" class="input" type="color" value="#1b3027" style="height:40px; padding:4px;" />
+            <input id="appAccent" class="input" type="color" value="#0d5c52" style="height:38px; padding:3px;" />
           </div>
         </div>
 
-        <div class="flex items-center gap-3 p-3 rounded-xl" style="background:var(--surface-alt)">
-          <div id="iconPreview" class="app-icon-box" style="background:#1b3027; color:#fff;">🚀</div>
-          <div class="text-xs" style="color:var(--text-muted)">
-            <div class="font-bold" style="color:var(--text)">Pratinjau Ikon</div>
-            <div>Setiap PWA bisa memakai ikon berbeda: emoji, URL icon repo lain, atau <code>./assets/icons/nama.png</code>.</div>
+        <div style="display:flex; align-items:center; gap:12px; padding:10px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--line);">
+          <div id="iconPreview" class="ikon" style="background:var(--brand);">🚀</div>
+          <div style="font-size:12px; color:var(--muted);">
+            <strong style="color:var(--ink);">Pratinjau ikon</strong> — tiap PWA dapat memakai emoji, URL ikon repo masing-masing, atau file di <code>./assets/icons/</code>.
           </div>
         </div>
 
-        <!-- Screenshot Album Editor -->
-        <div class="pt-2 border-t" style="border-color:var(--border)">
-          <div class="flex items-center justify-between mb-2">
-            <label class="field-label m-0">Album Screenshot &amp; Caption (dinamis, min. 1)</label>
-            <button id="btnAddScreenshotRow" class="btn btn-secondary btn-sm" type="button">
-              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Tambah Foto
-            </button>
+        <div style="padding-top:10px; border-top:1px solid var(--line);">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <label class="field-label" style="margin:0;">Album Screenshot &amp; Caption (min. 1)</label>
+            <button id="btnAddScreenshotRow" class="btn alt btn-sm" type="button">+ Tambah Foto</button>
           </div>
-          <div id="screenshotRowsEditor" class="space-y-2.5"></div>
-          <p class="text-[11px] mt-1.5" style="color:var(--text-muted)">
-            Isi URL gambar publik atau path file di repo (misal <code>./assets/screenshots/tahfidh-1.png</code>). Caption tampil tepat di sebelah foto.
-          </p>
+          <div id="screenshotRowsEditor" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
-          <button class="btn btn-secondary" type="button" data-close="appModal">Batal</button>
-          <button class="btn btn-primary" type="submit">Simpan Shortcut</button>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px;">
+          <button class="btn alt" type="button" data-close="appModal">Batal</button>
+          <button class="btn" type="submit">Simpan Shortcut</button>
         </div>
       </form>
     </div>
@@ -570,29 +427,28 @@
 
   <!-- Modal Login Admin -->
   <div id="adminLoginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
-    <div class="modal-box" style="max-width:440px">
-      <div class="flex items-center justify-between mb-3">
-        <h3 id="adminLoginTitle" class="text-lg font-extrabold">Akses Mode Admin</h3>
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 id="adminLoginTitle" class="serif" style="font-size:1.2rem;">Akses Mode Admin</h3>
         <button class="icon-btn" type="button" data-close="adminLoginModal" aria-label="Tutup">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <i data-lucide="x" style="width:16px;height:16px"></i>
         </button>
       </div>
-      <p class="text-xs mb-3" style="color:var(--text-muted)">
-        Di Mode Admin, tombol <strong>Tambah / Edit / Hapus Shortcut</strong>, kelola <strong>Album Screenshot</strong>, dan <strong>Moderasi Insight</strong> akan terbuka.
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+        Masukkan URL Apps Script (<code>/exec</code>) dan <code>ADMIN_KEY</code> dari <code>Code.gs</code> untuk membuka fitur edit/hapus, akses link privat, video promo, dan moderasi Insight.
       </p>
-
-      <form id="adminLoginForm" class="space-y-3">
+      <form id="adminLoginForm" class="form-stack">
         <div>
-          <label class="field-label" for="adminGasUrl">URL Apps Script (/exec) — opsional saat uji lokal</label>
+          <label class="field-label" for="adminGasUrl">URL Apps Script (/exec)</label>
           <input id="adminGasUrl" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div>
-          <label class="field-label" for="adminKeyInput">ADMIN_KEY (diverifikasi oleh Code.gs)</label>
-          <input id="adminKeyInput" class="input" type="password" placeholder="Masukkan kunci admin..." />
+          <label class="field-label" for="adminKeyInput">ADMIN_KEY</label>
+          <input id="adminKeyInput" class="input" type="password" placeholder="Default: dukunexcel-admin" />
         </div>
-        <div class="flex flex-wrap gap-2 justify-between pt-2">
-          <button id="btnLocalAdmin" class="btn btn-secondary btn-sm" type="button">Masuk Mode Lokal</button>
-          <button class="btn btn-cyan btn-sm" type="submit">Verifikasi &amp; Masuk</button>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; padding-top:4px;">
+          <button id="btnLocalAdmin" class="btn alt btn-sm" type="button">Masuk Mode Lokal</button>
+          <button class="btn btn-sm" type="submit">Verifikasi &amp; Masuk</button>
         </div>
       </form>
     </div>
@@ -601,18 +457,13 @@
   <!-- Modal Pengaturan Google Apps Script -->
   <div id="gasModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gasModalTitle">
     <div class="modal-box">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="gasModalTitle" class="text-lg font-extrabold">Koneksi Google Sheets (GAS)</h3>
+      <div class="modal-head">
+        <h3 id="gasModalTitle" class="serif" style="font-size:1.2rem;">Koneksi Google Sheets (GAS)</h3>
         <button class="icon-btn" type="button" data-close="gasModal" aria-label="Tutup">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <i data-lucide="x" style="width:16px;height:16px"></i>
         </button>
       </div>
-
-      <p class="text-xs mb-3" style="color:var(--text-muted)">
-        Deploy file <code>apps-script/Code.gs</code> di Google Spreadsheet sebagai <strong>Web App (Anyone)</strong>, lalu tempel URL <code>/exec</code> di bawah ini.
-      </p>
-
-      <form id="gasForm" class="space-y-3">
+      <form id="gasForm" class="form-stack">
         <div>
           <label class="field-label" for="gasUrlInput">URL Web App Apps Script (/exec)</label>
           <input id="gasUrlInput" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -621,12 +472,11 @@
           <label class="field-label" for="gasKeyInput">ADMIN_KEY</label>
           <input id="gasKeyInput" class="input" type="password" placeholder="Kunci admin dari Code.gs" />
         </div>
-
-        <div class="flex flex-wrap gap-2 justify-between pt-2">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; padding-top:4px;">
           <button id="btnDisconnectGas" class="btn btn-danger btn-sm" type="button">Putus Koneksi</button>
-          <div class="flex gap-2">
-            <button id="btnPingGas" class="btn btn-secondary btn-sm" type="button">Tes Koneksi</button>
-            <button class="btn btn-cyan btn-sm" type="submit">Simpan &amp; Sinkronkan</button>
+          <div style="display:flex; gap:8px;">
+            <button id="btnPingGas" class="btn alt btn-sm" type="button">Tes Koneksi</button>
+            <button class="btn btn-sm" type="submit">Simpan &amp; Sinkronkan</button>
           </div>
         </div>
       </form>
@@ -635,17 +485,16 @@
 
   <!-- Modal Konfirmasi Hapus -->
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-box" style="max-width:400px">
-      <h3 id="confirmTitle" class="text-base font-extrabold">Hapus Shortcut?</h3>
-      <p id="confirmMessage" class="text-sm mt-2" style="color:var(--text-muted)"></p>
-      <div class="flex justify-end gap-2 mt-5">
-        <button class="btn btn-secondary btn-sm" type="button" data-close="confirmModal">Batal</button>
+    <div class="modal-box" style="max-width:400px;">
+      <h3 id="confirmTitle" class="serif" style="font-size:1.15rem;">Hapus Shortcut?</h3>
+      <p id="confirmMessage" style="font-size:13.5px; color:var(--muted); margin-top:8px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn alt btn-sm" type="button" data-close="confirmModal">Batal</button>
         <button id="confirmOkBtn" class="btn btn-danger btn-sm" type="button">Hapus</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
 
   <script src="./app.js"></script>

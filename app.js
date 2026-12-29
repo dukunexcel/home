@@ -338,7 +338,7 @@
       lbl.textContent = state.isAdmin ? 'Admin Aktif' : 'Admin';
       const iconName = state.isAdmin ? 'unlock' : 'lock';
       const oldIcon = btn.querySelector('svg, i');
-      if (oldIcon) oldIcon.outerHTML = `<i data-lucide="${iconName}" class="w-3.5 h-3.5"></i>`;
+      if (oldIcon) oldIcon.outerHTML = `<i data-lucide="${iconName}" style="width:14px;height:14px"></i>`;
       refreshIcons();
     }
     try {
@@ -349,9 +349,7 @@
     if (state.apps && state.apps.length > 0 && document.getElementById('appsGrid')) {
       renderApps();
     }
-    if (document.getElementById('tab-insight')?.classList.contains('active')) {
-      renderInsight();
-    }
+    renderInsight();
   }
 
   // Theme
@@ -359,13 +357,11 @@
     document.documentElement.setAttribute('data-theme', theme);
     const btn = document.getElementById('themeToggleBtn');
     if (btn) {
-      btn.innerHTML = `<i data-lucide="${theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+      btn.innerHTML = `<i data-lucide="${theme === 'dark' ? 'sun' : 'moon'}" style="width:16px;height:16px"></i>`;
       refreshIcons();
     }
     lsSet(STORAGE_KEYS.theme, theme);
-    if (document.getElementById('tab-insight')?.classList.contains('active')) {
-      renderCharts();
-    }
+    renderCharts();
   }
 
   // Tabs
@@ -531,26 +527,19 @@
     const container = document.getElementById('skillsContainer');
     if (!container) return;
     container.innerHTML = SKILL_GROUPS.map((group) => `
-      <div class="card p-5">
-        <div class="flex items-center gap-2.5 mb-3.5">
-          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--surface-alt); color:var(--primary)">
-            <i data-lucide="${escapeHtml(group.icon)}" class="w-4 h-4"></i>
-          </div>
-          <h4 class="text-sm font-extrabold">${escapeHtml(group.title)}</h4>
-        </div>
-        <div class="space-y-3">
-          ${group.items.map((item) => `
-            <div>
-              <div class="flex items-center justify-between text-xs font-semibold mb-1">
-                <span>${escapeHtml(item.name)}</span>
-                <span style="color:var(--cyan)">${item.score}/10</span>
-              </div>
-              <div class="skill-bar-track">
-                <div class="skill-bar-fill" style="width:${item.score * 10}%"></div>
-              </div>
+      <div class="skill-col">
+        <h3><i data-lucide="${escapeHtml(group.icon)}" style="width:17px;height:17px;color:var(--brand)"></i> ${escapeHtml(group.title)}</h3>
+        ${group.items.map((item) => `
+          <div class="skill-item">
+            <div class="skill-row">
+              <span>${escapeHtml(item.name)}</span>
+              <span>${item.score}/10</span>
             </div>
-          `).join('')}
-        </div>
+            <div class="skill-track">
+              <div class="skill-fill" style="width:${item.score * 10}%"></div>
+            </div>
+          </div>
+        `).join('')}
       </div>
     `).join('');
     refreshIcons();
@@ -570,9 +559,9 @@
     const cats = ['Semua', ...new Set(state.apps.map((a) => a.category || 'Umum'))];
     if (!cats.includes(state.category)) state.category = 'Semua';
     wrap.innerHTML = cats
-      .map((c) => `<button type="button" class="chip ${c === state.category ? 'active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`)
+      .map((c) => `<button type="button" class="${c === state.category ? 'btn' : 'btn alt'} btn-sm" aria-pressed="${c === state.category}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`)
       .join('');
-    wrap.querySelectorAll('.chip').forEach((btn) => {
+    wrap.querySelectorAll('button[data-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.category = btn.getAttribute('data-cat');
         renderCategoryChips();
@@ -613,57 +602,39 @@
 
     grid.innerHTML = filtered
       .map((app) => {
-        const badgeCls = app.badge === 'PWA' ? 'badge-tag badge-pwa' : 'badge-tag';
         const appClicks = clicks[app.id] || 0;
         const shotCount = Array.isArray(app.screenshots) ? app.screenshots.filter((s) => s.url).length : 0;
         const isPrivate = String(app.visibility || 'public').toLowerCase() === 'private';
         const canOpenLink = !isPrivate || state.isAdmin;
         const hasVideo = Boolean(app.videoUrl && String(app.videoUrl).trim());
-        const accent = escapeHtml(app.accent || '#1b3027');
+        const accent = escapeHtml(app.accent || '#0d5c52');
         return `
-          <article class="card app-card" data-id="${escapeHtml(app.id)}">
-            <div class="flex items-start gap-3.5 cursor-pointer" data-action="detail" data-id="${escapeHtml(app.id)}">
-              <div class="app-icon-box" style="background:${accent}; color:#fff;">
+          <article class="app-card" data-id="${escapeHtml(app.id)}">
+            <div class="card-top" data-action="detail" data-id="${escapeHtml(app.id)}">
+              <div class="ikon" style="background:${accent};">
                 ${renderIconHtml(app)}
               </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="font-extrabold text-[15px] leading-snug hover:underline">${escapeHtml(app.name)}</h3>
-                  <span class="${badgeCls}">${escapeHtml(app.badge || 'PWA')}</span>
-                </div>
-                <div class="text-[11px] font-semibold mt-0.5 flex items-center gap-2 flex-wrap" style="color:var(--text-muted)">
-                  <span>${escapeHtml(app.category || 'Umum')}</span>
-                  ${isPrivate ? `<span class="inline-flex items-center gap-0.5" style="color:var(--gold)"><i data-lucide="lock" class="w-3 h-3"></i> Privat</span>` : ''}
-                  ${hasVideo ? `<span class="inline-flex items-center gap-0.5" style="color:var(--cyan)"><i data-lucide="video" class="w-3 h-3"></i> Video</span>` : ''}
-                  ${shotCount > 0 ? `<span class="inline-flex items-center gap-0.5" style="color:var(--cyan)"><i data-lucide="images" class="w-3 h-3"></i> ${shotCount}</span>` : ''}
-                </div>
+              <div style="min-width:0; flex:1;">
+                <h3>${escapeHtml(app.name)}</h3>
+                <small>${escapeHtml(app.category || 'Umum')} · ${escapeHtml(app.badge || 'PWA')}</small>
               </div>
             </div>
-
-            <p class="text-[13px] mt-3 leading-relaxed line-clamp-2 cursor-pointer" style="color:var(--text-muted)" data-action="detail" data-id="${escapeHtml(app.id)}">
-              ${escapeHtml(app.desc || 'Belum ada deskripsi.')}
-            </p>
-
-            <div class="mt-auto pt-4 flex items-center justify-between gap-2">
-              <button class="btn btn-secondary btn-sm" type="button" data-action="detail" data-id="${escapeHtml(app.id)}" title="Lihat album screenshot & detail">
-                <i data-lucide="images" class="w-3.5 h-3.5"></i> Album
-              </button>
-              <div class="flex items-center gap-1">
-                <span class="text-[11px] font-semibold mr-1 hidden sm:inline-flex items-center gap-0.5" style="color:var(--text-muted)">
-                  <i data-lucide="mouse-pointer-click" class="w-3 h-3"></i> ${appClicks}
-                </span>
-                ${canOpenLink && app.url ? `<button class="icon-btn" style="width:30px;height:30px" type="button" data-action="copy" data-id="${escapeHtml(app.id)}" title="Salin link">
-                  <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
-                </button>` : ''}
-                <button class="icon-btn admin-only" style="width:30px;height:30px" type="button" data-action="edit" data-id="${escapeHtml(app.id)}" title="Edit shortcut & screenshot">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-                <button class="icon-btn admin-only" style="width:30px;height:30px;color:var(--danger)" type="button" data-action="delete" data-id="${escapeHtml(app.id)}" title="Hapus shortcut">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
+            <p data-action="detail" data-id="${escapeHtml(app.id)}">${escapeHtml(app.desc || 'Belum ada deskripsi.')}</p>
+            <div class="meta-badges">
+              <span class="tag">${appClicks} klik</span>
+              ${isPrivate ? `<span class="tag gold">Privat</span>` : ''}
+              ${hasVideo ? `<span class="tag brand">Video</span>` : ''}
+              ${shotCount > 0 ? `<span class="tag brand">${shotCount} foto</span>` : ''}
+            </div>
+            <div class="card-actions">
+              <button class="btn alt btn-sm" type="button" data-action="detail" data-id="${escapeHtml(app.id)}">Album</button>
+              <div class="card-actions-right">
+                ${canOpenLink && app.url ? `<button class="icon-btn" style="width:30px;height:30px" type="button" data-action="copy" data-id="${escapeHtml(app.id)}" title="Salin link"><i data-lucide="link-2" style="width:14px;height:14px"></i></button>` : ''}
+                <button class="icon-btn admin-only" style="width:30px;height:30px" type="button" data-action="edit" data-id="${escapeHtml(app.id)}" title="Edit shortcut"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
+                <button class="icon-btn admin-only" style="width:30px;height:30px;color:var(--danger)" type="button" data-action="delete" data-id="${escapeHtml(app.id)}" title="Hapus shortcut"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
                 ${canOpenLink && app.url
-                  ? `<a class="btn btn-primary btn-sm ml-0.5" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">Buka <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>`
-                  : `<button class="btn btn-secondary btn-sm ml-0.5" type="button" data-action="detail" data-id="${escapeHtml(app.id)}" title="Link dikunci untuk pengunjung, klik untuk lihat album & video"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Privat</button>`}
+                  ? `<a class="btn btn-sm" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">Buka</a>`
+                  : `<button class="btn alt btn-sm" type="button" data-action="detail" data-id="${escapeHtml(app.id)}" title="Link dikunci untuk pengunjung">Privat</button>`}
               </div>
             </div>
           </article>`;
@@ -683,7 +654,7 @@
           trackEvent('click', app.id, app.name);
           setTimeout(() => {
             renderApps();
-            if (document.getElementById('tab-insight')?.classList.contains('active')) renderInsight();
+            renderInsight();
           }, 120);
         } else if (action === 'copy') {
           copyText(safeUrl(app.url), 'Link aplikasi disalin!');
@@ -720,7 +691,7 @@
     document.getElementById('detailAppName').textContent = app.name;
     const badgeEl = document.getElementById('detailBadge');
     badgeEl.textContent = app.badge || 'PWA';
-    badgeEl.className = app.badge === 'PWA' ? 'badge-tag badge-pwa' : 'badge-tag';
+    badgeEl.className = app.badge === 'PWA' ? 'tag brand' : 'tag';
     document.getElementById('detailCategory').textContent = app.category || 'Umum';
     document.getElementById('detailDesc').textContent = app.desc || 'Belum ada deskripsi.';
     const openBtn = document.getElementById('detailOpenBtn');
@@ -830,21 +801,13 @@
   function addScreenshotRow(url = '', caption = '') {
     const wrap = document.getElementById('screenshotRowsEditor');
     const row = document.createElement('div');
-    row.className = 'p-3 rounded-xl border grid grid-cols-1 sm:grid-cols-12 gap-2 items-start';
-    row.style.background = 'var(--surface-alt)';
-    row.style.borderColor = 'var(--border)';
+    row.style.cssText = 'display:grid; grid-template-columns:1fr 1.2fr auto; gap:8px; align-items:center; padding:10px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--line);';
     row.innerHTML = `
-      <div class="sm:col-span-5">
-        <input type="text" class="input ss-url" placeholder="./assets/screenshots/... atau https://..." value="${escapeHtml(url)}" />
-      </div>
-      <div class="sm:col-span-6">
-        <input type="text" class="input ss-caption" placeholder="Caption penjelasan fitur di sebelah foto..." value="${escapeHtml(caption)}" />
-      </div>
-      <div class="sm:col-span-1 flex justify-end">
-        <button type="button" class="icon-btn ss-remove" style="color:var(--danger)" title="Hapus baris screenshot">
-          <i data-lucide="trash-2" class="w-4 h-4"></i>
-        </button>
-      </div>`;
+      <input type="text" class="input ss-url" placeholder="./assets/screenshots/... atau URL" value="${escapeHtml(url)}" />
+      <input type="text" class="input ss-caption" placeholder="Caption di sebelah foto..." value="${escapeHtml(caption)}" />
+      <button type="button" class="icon-btn ss-remove" style="color:var(--danger)" title="Hapus baris screenshot">
+        <i data-lucide="trash-2" style="width:15px;height:15px"></i>
+      </button>`;
     row.querySelector('.ss-remove').addEventListener('click', () => {
       if (wrap.children.length > 1) row.remove();
       else {
@@ -953,23 +916,15 @@
         const stars = '★'.repeat(Number(f.rating || 5)) + '☆'.repeat(Math.max(0, 5 - Number(f.rating || 5)));
         const init = String(f.nama || 'P').trim().charAt(0).toUpperCase();
         return `
-          <div class="card p-4">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm" style="background:var(--surface-alt); color:var(--primary)">
-                  ${escapeHtml(init)}
-                </div>
-                <div>
-                  <div class="text-sm font-bold leading-tight">${escapeHtml(f.nama || 'Pengunjung')}</div>
-                  <div class="text-[11px]" style="color:var(--text-muted)">${escapeHtml(f.timestamp_wib || '')}</div>
-                </div>
+          <div class="fb-card">
+            <div class="fb-head">
+              <div>
+                <div style="font-weight:700; font-size:14px;">${escapeHtml(f.nama || 'Pengunjung')}</div>
+                <div class="fb-meta">${escapeHtml(f.timestamp_wib || '')} · ${escapeHtml(f.app_name || 'Umum')}</div>
               </div>
-              <div class="text-right">
-                <div class="text-sm tracking-tight" style="color:#f59e0b">${stars}</div>
-                <span class="badge-tag text-[10px] inline-block mt-1">${escapeHtml(f.app_name || 'Umum')}</span>
-              </div>
+              <div style="color:var(--gold); font-size:14px; white-space:nowrap;">${stars}</div>
             </div>
-            <p class="text-[13.5px] mt-3 leading-relaxed">${escapeHtml(f.pesan || '')}</p>
+            <p class="fb-body">${escapeHtml(f.pesan || '')}</p>
           </div>`;
       })
       .join('');
@@ -1023,7 +978,7 @@
             <td><span class="badge-tag">${escapeHtml(f.app_name || 'Umum')}</span></td>
             <td class="whitespace-nowrap" style="color:#f59e0b">${'★'.repeat(Number(f.rating || 0))}</td>
             <td class="max-w-xs">${escapeHtml(f.pesan || '')}</td>
-            <td><span class="badge-tag ${isHidden ? '' : 'badge-pwa'}">${isHidden ? 'HIDDEN' : 'VISIBLE'}</span></td>
+            <td><span class="tag ${isHidden ? '' : 'brand'}">${isHidden ? 'HIDDEN' : 'VISIBLE'}</span></td>
             <td>
               <button class="btn btn-secondary btn-sm" type="button" data-mod-id="${escapeHtml(f.id)}" data-next="${isHidden ? 'VISIBLE' : 'HIDDEN'}">
                 ${isHidden ? 'Tampilkan' : 'Sembunyikan'}
@@ -1056,8 +1011,8 @@
   function renderCharts() {
     if (typeof window.Chart === 'undefined') return;
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const textColor = isDark ? '#cbd9b5' : '#4b5e54';
-    const gridColor = isDark ? 'rgba(203,217,181,0.12)' : 'rgba(27,48,39,0.08)';
+    const textColor = isDark ? '#9dbab5' : '#52706b';
+    const gridColor = isDark ? 'rgba(157,186,181,0.15)' : 'rgba(16,49,45,0.08)';
 
     Object.keys(state.charts).forEach((k) => {
       if (state.charts[k]) {
@@ -1079,7 +1034,7 @@
         datasets: [{
           label: 'Klik',
           data: sortedApps.map((a) => a.clicks),
-          backgroundColor: '#00acc1',
+          backgroundColor: isDark ? '#5cc7b5' : '#0d5c52',
           borderRadius: 6
         }]
       },
@@ -1107,7 +1062,7 @@
         labels: ['1★', '2★', '3★', '4★', '5★'],
         datasets: [{
           data: ratingCounts.some((x) => x > 0) ? ratingCounts : [0, 0, 0, 0, 1],
-          backgroundColor: ['#c0392b', '#e67e22', '#f59e0b', '#6f9452', '#1b3027'],
+          backgroundColor: ['#b43628', '#d97706', '#e0a526', '#4c8c80', '#0d5c52'],
           borderWidth: 0
         }]
       },
@@ -1154,8 +1109,8 @@
             {
               label: 'Klik Shortcut',
               data: days.map((d) => clicksByDay[d]),
-              borderColor: '#00acc1',
-              backgroundColor: 'rgba(0,172,193,0.14)',
+              borderColor: isDark ? '#f0bc4a' : '#e0a526',
+              backgroundColor: 'rgba(224,165,38,0.16)',
               tension: 0.35,
               fill: true
             }
@@ -1209,7 +1164,7 @@
     renderAppSelects();
     renderFeedback();
     updateGasBadge();
-    if (document.getElementById('tab-insight')?.classList.contains('active')) renderInsight();
+    renderInsight();
     refreshIcons();
   }
 
@@ -1217,8 +1172,6 @@
     document.querySelectorAll('[data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
     });
-    document.getElementById('btnGoFeedback').addEventListener('click', () => switchTab('tanggapan'));
-    document.getElementById('btnGoProfile').addEventListener('click', () => switchTab('profil'));
     document.getElementById('btnCopyEmail').addEventListener('click', () => copyText('dukunexcel@gmail.com', 'Email disalin!'));
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -1446,7 +1399,7 @@
       document.getElementById('fbMessage').value = '';
       setStarRating(5);
       renderFeedback();
-      if (document.getElementById('tab-insight')?.classList.contains('active')) renderInsight();
+      renderInsight();
     });
 
     document.getElementById('fbFilterApp').addEventListener('change', (e) => {
