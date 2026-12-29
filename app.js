@@ -1,6 +1,11 @@
 (() => {
   'use strict';
 
+  // TEMPEL URL Web App Google Apps Script (/exec) Anda di bawah ini
+  // agar SEMUA pengunjung (browser baru / Incognito) langsung membaca data dari Google Sheets.
+  // Catatan: JANGAN menaruh ADMIN_KEY di sini — ADMIN_KEY hanya dimasukkan saat login Admin.
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx52bxmPBmojGeuTHMRo45TpfnSGHVDWFDseGENY-Vd75w9QAIsPNtIap0QwmROfhss/exec';
+
   const STORAGE_KEYS = {
     apps: 'dukunexcel_hub_apps_v2',
     feedback: 'dukunexcel_hub_feedback_v1',
@@ -1189,7 +1194,7 @@
         setAdminMode(false);
         showToast('Keluar dari Mode Admin (kembali ke tampilan pengunjung).');
       } else {
-        document.getElementById('adminGasUrl').value = state.gas.url || '';
+        document.getElementById('adminGasUrl').value = state.gas.url || DEFAULT_GAS_URL || '';
         document.getElementById('adminKeyInput').value = state.gas.key || '';
         openModal('adminLoginModal');
       }
@@ -1468,7 +1473,11 @@
 
   async function init() {
     applyTheme(lsGet(STORAGE_KEYS.theme, 'dark'));
-    state.gas = lsGet(STORAGE_KEYS.gas, { url: '', key: '' });
+    const savedGas = lsGet(STORAGE_KEYS.gas, { url: '', key: '' });
+    state.gas = {
+      url: (savedGas && savedGas.url) ? savedGas.url : DEFAULT_GAS_URL,
+      key: (savedGas && savedGas.key) ? savedGas.key : ''
+    };
 
     try {
       if (sessionStorage.getItem('dukunexcel_admin') === '1') {
