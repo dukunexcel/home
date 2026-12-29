@@ -1435,3 +1435,36 @@ main, main section {
   width: 100%;
   border-radius: 10px;
 }
+
+
+/* Clean standalone hero logo (no arch/door ornament, zero distortion) */
+.hero-logo-clean {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.hero-logo-clean img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 240px;
+  object-fit: contain;
+  border-radius: 0;
+}
+@media (max-width: 760px) {
+  .hero-logo-clean {
+    max-width: 156px;
+    order: -1;
+    margin: 0 auto;
+  }
+  .hero-logo-clean img {
+    max-width: 156px;
+  }
+}

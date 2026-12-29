@@ -1,6 +1,6 @@
 {
-  "name": "Dukun Excel — Etalase PWA",
-  "short_name": "Dukun Excel",
+  "name": "Dukun Apps - App, PWA by dukun excel",
+  "short_name": "Dukun Apps",
   "description": "Etalase aplikasi PWA untuk Al-Qur'an, Pendidikan, Administrasi, dan Keuangan karya Dukun Excel.",
   "start_url": "./index.html",
   "scope": "./",

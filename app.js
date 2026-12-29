@@ -1641,7 +1641,7 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      if (titleEl) titleEl.textContent = 'Pasang Dukun Excel';
+      if (titleEl) titleEl.textContent = 'Pasang Dukun Apps';
       if (descEl) descEl.textContent = 'Akses lebih cepat & nyaman langsung dari layar utama HP Anda.';
       if (actionsEl) actionsEl.style.display = 'flex';
       banner.hidden = false;
