@@ -4,8 +4,8 @@
   "description": "Kumpulan PWA, utilitas web, dan shortcut aplikasi harian karya Dukun Excel.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f4f7f0",
-  "theme_color": "#1b3027",
+  "background_color": "#0c1f1d",
+  "theme_color": "#0c1f1d",
   "icons": [
     {
       "src": "./assets/logo-dukunexcel.png",

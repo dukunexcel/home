@@ -666,13 +666,18 @@
             async () => {
               state.apps = state.apps.filter((a) => a.id !== app.id);
               lsSet(STORAGE_KEYS.apps, state.apps);
+              let delMsg = 'Shortcut dihapus.';
               if (state.gas.url && state.gas.key) {
                 try {
-                  await gasPost({ action: 'delete_app', key: state.gas.key, id: app.id });
-                } catch (_) {}
+                  const res = await gasPost({ action: 'delete_app', key: state.gas.key, id: app.id });
+                  if (res && res.ok) delMsg = 'Shortcut dihapus dari Sheets.';
+                  else delMsg = 'Hapus lokal saja (gagal Sheets: ' + ((res && res.error) || 'error') + ')';
+                } catch (_) {
+                  delMsg = 'Hapus lokal saja (gagal koneksi Sheets).';
+                }
               }
               renderAll();
-              showToast('Shortcut dihapus.');
+              showToast(delMsg);
             }
           );
         }
@@ -1344,15 +1349,23 @@
       else state.apps.push(appObj);
       lsSet(STORAGE_KEYS.apps, state.apps);
 
+      let savedRemoteMsg = '';
       if (state.gas.url && state.gas.key) {
         try {
-          await gasPost({ action: 'save_app', key: state.gas.key, app: appObj });
-        } catch (_) {}
+          const res = await gasPost({ action: 'save_app', key: state.gas.key, app: appObj });
+          if (res && res.ok) {
+            savedRemoteMsg = ' & tersimpan ke Sheets';
+          } else {
+            savedRemoteMsg = ' (GAGAL ke Sheets: ' + ((res && res.error) || 'cek Code.gs / ADMIN_KEY') + ')';
+          }
+        } catch (err) {
+          savedRemoteMsg = ' (GAGAL konek Sheets: ' + err.message + ')';
+        }
       }
 
       closeModal('appModal');
       renderAll();
-      showToast(editId ? 'Shortcut & album diperbarui.' : 'Shortcut baru ditambahkan.');
+      showToast((editId ? 'Shortcut diperbarui' : 'Shortcut ditambahkan') + savedRemoteMsg);
     });
 
     document.querySelectorAll('#starPicker .star-btn').forEach((btn) => {
@@ -1454,7 +1467,7 @@
   }
 
   async function init() {
-    applyTheme(lsGet(STORAGE_KEYS.theme, 'light'));
+    applyTheme(lsGet(STORAGE_KEYS.theme, 'dark'));
     state.gas = lsGet(STORAGE_KEYS.gas, { url: '', key: '' });
 
     try {
@@ -1468,13 +1481,21 @@
     if (Array.isArray(savedApps) && savedApps.length > 0) {
       state.apps = savedApps;
     } else {
+      state.apps = DEFAULT_APPS.slice();
+    }
+
+    // Selalu muat data/apps.json terbaru (tanpa cache) agar edit di GitHub langsung tampil
+    if (!state.gas.url) {
       try {
-        const res = await fetch('./data/apps.json');
-        state.apps = res.ok ? await res.json() : DEFAULT_APPS.slice();
-      } catch (_) {
-        state.apps = DEFAULT_APPS.slice();
-      }
-      lsSet(STORAGE_KEYS.apps, state.apps);
+        const res = await fetch('./data/apps.json', { cache: 'no-store' });
+        if (res.ok) {
+          const fresh = await res.json();
+          if (Array.isArray(fresh) && fresh.length > 0) {
+            state.apps = fresh;
+            lsSet(STORAGE_KEYS.apps, state.apps);
+          }
+        }
+      } catch (_) {}
     }
 
     state.feedback = lsGet(STORAGE_KEYS.feedback, []);
