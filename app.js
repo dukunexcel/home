@@ -60,6 +60,8 @@
       url: 'https://dukunexcel.github.io/rinduQuran/',
       category: "Pendidikan & Qur'an",
       badge: 'PWA',
+      visibility: 'public',
+      videoUrl: '',
       iconType: 'emoji',
       iconValue: '📖',
       accent: '#6E3E22',
@@ -78,6 +80,8 @@
       url: 'https://madinbuq.github.io/funfan/',
       category: "Pendidikan & Qur'an",
       badge: 'PWA',
+      visibility: 'public',
+      videoUrl: '',
       iconType: 'emoji',
       iconValue: '🌱',
       accent: '#0f5c4d',
@@ -96,6 +100,8 @@
       url: 'https://dukunexcel.github.io/loveQuran/',
       category: "Pendidikan & Qur'an",
       badge: 'Web Tool',
+      visibility: 'public',
+      videoUrl: '',
       iconType: 'emoji',
       iconValue: '✨',
       accent: '#244034',
@@ -114,6 +120,8 @@
       url: 'https://dukunexcel.github.io/brireader/',
       category: 'Keuangan & Audit',
       badge: 'PWA',
+      visibility: 'public',
+      videoUrl: '',
       iconType: 'emoji',
       iconValue: '🏦',
       accent: '#00acc1',
@@ -132,6 +140,8 @@
       url: 'https://dukunexcel.github.io/audit/',
       category: 'Keuangan & Audit',
       badge: 'Dashboard',
+      visibility: 'public',
+      videoUrl: '',
       iconType: 'emoji',
       iconValue: '📊',
       accent: '#1b3027',
@@ -150,6 +160,8 @@
       url: 'https://buqis.id/apk/',
       category: 'Lembaga & Admin',
       badge: 'Portal',
+      visibility: 'public',
+      videoUrl: '',
       iconType: 'emoji',
       iconValue: '🏫',
       accent: '#2c5282',
@@ -168,6 +180,8 @@
       url: 'https://korcabqiroatidemak.github.io/',
       category: 'Lembaga & Admin',
       badge: 'Web Tool',
+      visibility: 'public',
+      videoUrl: '',
       iconType: 'emoji',
       iconValue: '🖨️',
       accent: '#4b6382',
@@ -332,6 +346,9 @@
       else sessionStorage.removeItem('dukunexcel_admin');
     } catch (_) {}
     updateGasBadge();
+    if (state.apps && state.apps.length > 0 && document.getElementById('appsGrid')) {
+      renderApps();
+    }
     if (document.getElementById('tab-insight')?.classList.contains('active')) {
       renderInsight();
     }
@@ -419,6 +436,13 @@
           try {
             const ins = await gasGet({ action: 'insight', key: state.gas.key });
             if (ins && ins.ok) {
+              if (Array.isArray(ins.apps) && ins.apps.length > 0) {
+                state.apps = ins.apps.map((a) => ({
+                  ...a,
+                  screenshots: Array.isArray(a.screenshots) ? a.screenshots : []
+                })).sort((a, b) => Number(a.order || 99) - Number(b.order || 99));
+                lsSet(STORAGE_KEYS.apps, state.apps);
+              }
               if (Array.isArray(ins.feedback)) {
                 state.feedback = ins.feedback;
                 lsSet(STORAGE_KEYS.feedback, state.feedback);
@@ -475,6 +499,31 @@
       }
     });
     return map;
+  }
+
+  function buildVideoEmbedHtml(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    if (!u) return '';
+    // YouTube watch / shorts / youtu.be
+    const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if (ytMatch) {
+      const embed = `https://www.youtube.com/embed/${ytMatch[1]}`;
+      return `<div class="rounded-xl overflow-hidden border" style="border-color:var(--border); background:#000; aspect-ratio:16/9;">
+        <iframe src="${escapeHtml(embed)}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>`;
+    }
+    // Google Drive file link
+    const gdMatch = u.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
+    if (gdMatch) {
+      const embed = `https://drive.google.com/file/d/${gdMatch[1]}/preview`;
+      return `<div class="rounded-xl overflow-hidden border" style="border-color:var(--border); background:#000; aspect-ratio:16/9;">
+        <iframe src="${escapeHtml(embed)}" class="w-full h-full" frameborder="0" allow="autoplay"></iframe>
+      </div>`;
+    }
+    // Direct mp4/webm/ogg video
+    return `<div class="rounded-xl overflow-hidden border" style="border-color:var(--border); background:#000;">
+      <video src="${escapeHtml(u)}" controls playsinline class="w-full max-h-80"></video>
+    </div>`;
   }
 
   // Render Skills (Portfolio)
@@ -567,6 +616,9 @@
         const badgeCls = app.badge === 'PWA' ? 'badge-tag badge-pwa' : 'badge-tag';
         const appClicks = clicks[app.id] || 0;
         const shotCount = Array.isArray(app.screenshots) ? app.screenshots.filter((s) => s.url).length : 0;
+        const isPrivate = String(app.visibility || 'public').toLowerCase() === 'private';
+        const canOpenLink = !isPrivate || state.isAdmin;
+        const hasVideo = Boolean(app.videoUrl && String(app.videoUrl).trim());
         const accent = escapeHtml(app.accent || '#1b3027');
         return `
           <article class="card app-card" data-id="${escapeHtml(app.id)}">
@@ -581,6 +633,8 @@
                 </div>
                 <div class="text-[11px] font-semibold mt-0.5 flex items-center gap-2 flex-wrap" style="color:var(--text-muted)">
                   <span>${escapeHtml(app.category || 'Umum')}</span>
+                  ${isPrivate ? `<span class="inline-flex items-center gap-0.5" style="color:var(--gold)"><i data-lucide="lock" class="w-3 h-3"></i> Privat</span>` : ''}
+                  ${hasVideo ? `<span class="inline-flex items-center gap-0.5" style="color:var(--cyan)"><i data-lucide="video" class="w-3 h-3"></i> Video</span>` : ''}
                   ${shotCount > 0 ? `<span class="inline-flex items-center gap-0.5" style="color:var(--cyan)"><i data-lucide="images" class="w-3 h-3"></i> ${shotCount}</span>` : ''}
                 </div>
               </div>
@@ -598,18 +652,18 @@
                 <span class="text-[11px] font-semibold mr-1 hidden sm:inline-flex items-center gap-0.5" style="color:var(--text-muted)">
                   <i data-lucide="mouse-pointer-click" class="w-3 h-3"></i> ${appClicks}
                 </span>
-                <button class="icon-btn" style="width:30px;height:30px" type="button" data-action="copy" data-id="${escapeHtml(app.id)}" title="Salin link">
+                ${canOpenLink && app.url ? `<button class="icon-btn" style="width:30px;height:30px" type="button" data-action="copy" data-id="${escapeHtml(app.id)}" title="Salin link">
                   <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
-                </button>
+                </button>` : ''}
                 <button class="icon-btn admin-only" style="width:30px;height:30px" type="button" data-action="edit" data-id="${escapeHtml(app.id)}" title="Edit shortcut & screenshot">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
                 <button class="icon-btn admin-only" style="width:30px;height:30px;color:var(--danger)" type="button" data-action="delete" data-id="${escapeHtml(app.id)}" title="Hapus shortcut">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
-                <a class="btn btn-primary btn-sm ml-0.5" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">
-                  Buka <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                </a>
+                ${canOpenLink && app.url
+                  ? `<a class="btn btn-primary btn-sm ml-0.5" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">Buka <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>`
+                  : `<button class="btn btn-secondary btn-sm ml-0.5" type="button" data-action="detail" data-id="${escapeHtml(app.id)}" title="Link dikunci untuk pengunjung, klik untuk lihat album & video"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Privat</button>`}
               </div>
             </div>
           </article>`;
@@ -670,11 +724,37 @@
     document.getElementById('detailCategory').textContent = app.category || 'Umum';
     document.getElementById('detailDesc').textContent = app.desc || 'Belum ada deskripsi.';
     const openBtn = document.getElementById('detailOpenBtn');
-    openBtn.href = safeUrl(app.url);
-    openBtn.onclick = () => {
-      trackEvent('click', app.id, app.name);
-      setTimeout(renderApps, 120);
-    };
+    const isPrivate = String(app.visibility || 'public').toLowerCase() === 'private';
+    const canOpen = (!isPrivate || state.isAdmin) && Boolean(app.url);
+    if (canOpen) {
+      openBtn.href = safeUrl(app.url);
+      openBtn.removeAttribute('aria-disabled');
+      openBtn.style.opacity = '1';
+      openBtn.style.pointerEvents = 'auto';
+      openBtn.innerHTML = 'Buka Aplikasi <i data-lucide="external-link" class="w-3.5 h-3.5"></i>';
+      openBtn.onclick = () => {
+        trackEvent('click', app.id, app.name);
+        setTimeout(renderApps, 120);
+      };
+    } else {
+      openBtn.href = '#';
+      openBtn.setAttribute('aria-disabled', 'true');
+      openBtn.style.opacity = '0.7';
+      openBtn.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i> Link Privat';
+      openBtn.onclick = (ev) => {
+        ev.preventDefault();
+        showToast('Link aplikasi ini bersifat privat (khusus Admin). Foto & video tetap bisa dilihat.');
+      };
+    }
+
+    const videoWrap = document.getElementById('detailVideoWrap');
+    if (app.videoUrl && String(app.videoUrl).trim()) {
+      videoWrap.innerHTML = `<div class="text-xs font-bold mb-1.5 flex items-center gap-1.5" style="color:var(--cyan)"><i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Video Promo / Demo Aplikasi</div>` + buildVideoEmbedHtml(app.videoUrl);
+      videoWrap.style.display = 'block';
+    } else {
+      videoWrap.innerHTML = '';
+      videoWrap.style.display = 'none';
+    }
 
     const albumList = document.getElementById('detailAlbumList');
     const shots = Array.isArray(app.screenshots) && app.screenshots.length > 0
@@ -795,7 +875,9 @@
     document.getElementById('appEditId').value = app ? app.id : '';
     document.getElementById('appName').value = app ? app.name : '';
     document.getElementById('appBadge').value = app ? (app.badge || 'PWA') : 'PWA';
-    document.getElementById('appUrl').value = app ? app.url : '';
+    document.getElementById('appUrl').value = app ? (app.url || '') : '';
+    document.getElementById('appVisibility').value = app ? (app.visibility || 'public') : 'public';
+    document.getElementById('appVideoUrl').value = app ? (app.videoUrl || '') : '';
     document.getElementById('appCategory').value = app ? (app.category || 'Umum') : 'Utilitas Harian';
     document.getElementById('appOrder').value = app ? (app.order || 10) : (state.apps.length + 1);
     document.getElementById('appDesc').value = app ? (app.desc || '') : '';
@@ -1293,6 +1375,8 @@
         id, name,
         badge: document.getElementById('appBadge').value,
         url,
+        visibility: document.getElementById('appVisibility').value || 'public',
+        videoUrl: document.getElementById('appVideoUrl').value.trim(),
         category: document.getElementById('appCategory').value.trim() || 'Umum',
         order: Number(document.getElementById('appOrder').value || 99),
         desc: document.getElementById('appDesc').value.trim(),

@@ -1,16 +1,16 @@
 {
   "name": "Etalase PWA — Dukun Excel",
   "short_name": "PWA Hub",
-  "description": "Kumpulan PWA, utilitas web, dan shortcut aplikasi harian karya Mohammad Hafidh (dukunexcel).",
+  "description": "Kumpulan PWA, utilitas web, dan shortcut aplikasi harian karya Dukun Excel.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f7f0",
   "theme_color": "#1b3027",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./assets/logo-dukunexcel.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

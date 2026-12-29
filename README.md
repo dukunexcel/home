@@ -1,39 +1,21 @@
 # Etalase PWA — Dukun Excel
 
-Kumpulan shortcut PWA, utilitas web, album screenshot per aplikasi, profil portofolio, kolom tanggapan pengunjung, serta panel Insight (Publik + Admin) dengan integrasi database **Google Sheets (Apps Script)** gratis.
+Etalase & kumpulan shortcut PWA karya Dukun Excel dengan fitur:
+- **Logo Dukun Excel** sebagai ikon utama header, profil, dan PWA (`assets/logo-dukunexcel.png`).
+- **Akses Link Publik / Privat:** setiap aplikasi bisa disetel **Publik** (pengunjung bisa langsung buka link) atau **Privat** (URL disembunyikan di server Apps Script & tombol **Buka** dikunci untuk pengunjung, sementara screenshot & video promo tetap publik).
+- **Video Promo / Iklan APK:** mendukung link YouTube/Shorts, Google Drive, atau file `.mp4` di `assets/videos/`.
+- **Ikon Unik per PWA:** mendukung emoji, URL ikon langsung dari repo masing-masing, atau file lokal di `assets/icons/`.
+- **Album Screenshot (Foto + Caption di samping) & Zoom Lightbox.**
+- **Tab Profil Portofolio Dukun Excel** (pendidikan, pengalaman, skala keahlian).
+- **Kolom Tanggapan & Insight** (ringkasan publik + moderasi & tren 7 hari khusus Admin).
 
-## Struktur Repo
-```text
-dukunexcel-hub/
-├── index.html                  # Etalase, Detail/Album Screenshot, Profil, Tanggapan, Insight
-├── style.css                   # Tema Forest Green & Sage + Dark Mode
-├── app.js                      # Mode Pengunjung vs Admin, local-first cache, GAS sync, Chart.js
-├── manifest.json               # Konfigurasi install PWA
-├── sw.js                       # Service Worker (network-first)
-├── icon.svg                    # Ikon utama etalase
-├── assets/
-│   ├── avatar-dukunexcel.jpg   # Avatar 2D profil Dukun Excel
-│   └── screenshots/            # Folder untuk menyimpan file screenshot aplikasi (opsional)
-├── data/
-│   └── apps.json               # Daftar shortcut PWA & album screenshot
-├── apps-script/
-│   └── Code.gs                 # Backend Google Sheets (APPS, FEEDBACK, ANALYTICS)
-└── README.md                   # Panduan deploy & penggunaan
-```
+## Cara Login Admin
+1. Buka halaman GitHub Pages yang sudah live.
+2. Klik tombol gembok **Admin** di pojok kanan atas.
+3. Masukkan **URL Web App Apps Script (`/exec`)** dan **`ADMIN_KEY`** yang ada di `apps-script/Code.gs` (default: `dukunexcel-admin`).
+4. Klik **Verifikasi & Masuk**.
 
-## Perbedaan Mode Pengunjung vs Mode Admin
-- **Mode Pengunjung (default):** bersih tanpa tombol `+ Tambah`, `Edit`, `Hapus`, atau `Export/Import JSON`. Pengunjung dapat menjelajahi katalog, membuka **Album Screenshot** (foto di samping caption + zoom), mengirim tanggapan, membaca **Profil Portofolio**, dan melihat **Ringkasan Publik** pada tab **Insight**.
-- **Mode Admin (klik ikon gembok di header):** masukkan URL `/exec` & `ADMIN_KEY` (atau aktifkan mode admin lokal saat belum terhubung GAS) untuk membuka tombol kelola shortcut, tambah/hapus **screenshot + caption**, Export/Import `apps.json`, Export CSV, grafik tren 7 hari, serta moderasi tanggapan (`VISIBLE`/`HIDDEN`).
-
-## 1. Setup Database Google Sheets (Apps Script)
-1. Buat Google Spreadsheet baru.
-2. Buka **Extensions → Apps Script**, tempel isi `apps-script/Code.gs`.
-3. Ganti `ADMIN_KEY` sesuai password pilihan Anda.
-4. Jalankan fungsi `setupDatabase()` sekali untuk membuat tab `APPS`, `FEEDBACK`, dan `ANALYTICS` (kolom `screenshots_json` sudah termasuk).
-5. Klik **Deploy → New deployment → Web app**: Execute as **Me**, Who has access **Anyone**.
-6. Salin URL `/exec` lalu tempel di menu **Admin** pada web etalase.
-
-## 2. Deploy ke GitHub Pages
-1. Upload seluruh isi folder `dukunexcel-hub/` ke repository GitHub Anda (branch `main`).
-2. Simpan screenshot aplikasi di `assets/screenshots/` (misal `./assets/screenshots/tahfidh-1.png`) atau pakai URL gambar langsung.
-3. Aktifkan **Settings → Pages → Deploy from a branch (`main` / root)**.
+## Jika Sudah Deploy `Code.gs` Versi Lama
+1. Ganti isi `Code.gs` dengan versi terbaru ini, simpan.
+2. Jalankan fungsi `setupDatabase()` sekali (kolom `visibility` & `video_url` akan otomatis ditambahkan).
+3. Klik **Deploy → Manage deployments → Edit (ikon pensil) → Version: New version → Deploy** agar URL `/exec` tetap sama.
