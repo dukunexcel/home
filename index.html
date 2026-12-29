@@ -65,7 +65,12 @@
 
     <!-- KEAHLIAN -->
     <section id="keahlian">
-      <h2>Keahlian</h2>
+      <div class="toolbar" style="margin-bottom:16px;">
+        <h2 style="margin-bottom:0">Keahlian</h2>
+        <button id="btnEditSkills" class="btn alt btn-sm admin-only" type="button">
+          <i data-lucide="pencil" style="width:14px;height:14px"></i> Edit Keahlian
+        </button>
+      </div>
       <div id="skillsContainer" class="skills"></div>
     </section>
 
@@ -101,7 +106,7 @@
       <div id="categoryChips" class="filter"></div>
       <div id="appsGrid" class="grid"></div>
       <div id="appsEmpty" class="panel" style="display:none; text-align:center; color:var(--muted); margin-top:12px;">
-        Tidak ada aplikasi yang cocok dengan pencarian atau filter ini.
+        Belum ada aplikasi yang ditampilkan. Pastikan <code>DEFAULT_GAS_URL</code> sudah diisi di <code>app.js</code> atau ubah kata kunci pencarian.
       </div>
     </section>
 
@@ -313,6 +318,32 @@
       </button>
     </div>
     <p id="lightboxCaption" style="font-size:13.5px; color:#e8f2f0; text-align:center; max-width:640px;"></p>
+  </div>
+
+  <!-- Modal Editor Keahlian (Admin Only) -->
+  <div id="skillsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="skillsModalTitle">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h3 id="skillsModalTitle" class="serif" style="font-size:1.25rem;">Edit Skala Keahlian</h3>
+        <button class="icon-btn" type="button" data-close="skillsModal" aria-label="Tutup">
+          <i data-lucide="x" style="width:16px;height:16px"></i>
+        </button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+        Kelompokkan keahlian berdasarkan kategori (misal <em>Data &amp; Spreadsheet</em>, <em>Web &amp; Aplikasi</em>), lalu atur skor 1–10. Perubahan disimpan ke tab <code>SKILLS</code> di Google Sheets.
+      </p>
+      <form id="skillsForm" class="form-stack">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button id="btnAddSkillRow" class="btn alt btn-sm" type="button">+ Tambah Keahlian</button>
+          <button id="btnResetSkills" class="btn alt btn-sm" type="button">Reset ke Bawaan</button>
+        </div>
+        <div id="skillsRowsEditor" style="display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow-y:auto; padding-right:4px;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px;">
+          <button class="btn alt" type="button" data-close="skillsModal">Batal</button>
+          <button class="btn" type="submit">Simpan Keahlian</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Modal Tambah / Edit App (Admin Only) -->

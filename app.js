@@ -4,17 +4,18 @@
   // TEMPEL URL Web App Google Apps Script (/exec) Anda di bawah ini
   // agar SEMUA pengunjung (browser baru / Incognito) langsung membaca data dari Google Sheets.
   // Catatan: JANGAN menaruh ADMIN_KEY di sini — ADMIN_KEY hanya dimasukkan saat login Admin.
-  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx52bxmPBmojGeuTHMRo45TpfnSGHVDWFDseGENY-Vd75w9QAIsPNtIap0QwmROfhss/exec';
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyuQM4z29t6NfbyT9MEvuJuv2Cti3t1tvx9AeesywnycQ4oP8IjRMdj_02J5TKbm_1e/exec';
 
   const STORAGE_KEYS = {
     apps: 'dukunexcel_hub_apps_v2',
     feedback: 'dukunexcel_hub_feedback_v1',
     analytics: 'dukunexcel_hub_analytics_v1',
     theme: 'dukunexcel_hub_theme_v1',
-    gas: 'dukunexcel_hub_gas_v1'
+    gas: 'dukunexcel_hub_gas_v1',
+    skills: 'dukunexcel_hub_skills_v1'
   };
 
-  const SKILL_GROUPS = [
+  const DEFAULT_SKILL_GROUPS = [
     {
       title: 'Data & Spreadsheet',
       icon: 'table-2',
@@ -57,152 +58,13 @@
     }
   ];
 
-  const DEFAULT_APPS = [
-    {
-      id: 'rindu-quran',
-      name: 'Fun Tahfidh / Play Tahfidh',
-      desc: "PWA hafalan Al-Qur'an mobile-first dengan 4 mode latihan (Susun Ayat, Tasmi' Suara, Susun Arti, Sambung Halaman) serta Bonus 4-in-1.",
-      url: 'https://dukunexcel.github.io/rinduQuran/',
-      category: "Pendidikan & Qur'an",
-      badge: 'PWA',
-      visibility: 'public',
-      videoUrl: '',
-      iconType: 'emoji',
-      iconValue: '📖',
-      accent: '#6E3E22',
-      order: 1,
-      screenshots: [
-        {
-          url: '',
-          caption: 'Tambahkan screenshot halaman utama atau mode latihan Fun Tahfidh beserta penjelasan fiturnya melalui Mode Admin.'
-        }
-      ]
-    },
-    {
-      id: 'fun-fann',
-      name: 'Fun Fann',
-      desc: 'Aplikasi kuis interaktif materi madin (Imla Pegon & Nahwu 1) dengan timer tantangan, mode jeda, dan riwayat kirim ke WhatsApp.',
-      url: 'https://madinbuq.github.io/funfan/',
-      category: "Pendidikan & Qur'an",
-      badge: 'PWA',
-      visibility: 'public',
-      videoUrl: '',
-      iconType: 'emoji',
-      iconValue: '🌱',
-      accent: '#0f5c4d',
-      order: 2,
-      screenshots: [
-        {
-          url: '',
-          caption: 'Tambahkan screenshot arena kuis Fun Fann dan caption penjelasannya melalui Mode Admin.'
-        }
-      ]
-    },
-    {
-      id: 'ayat-mutasyabihat',
-      name: 'Ayat Mutasyabihat',
-      desc: 'Ensiklopedia digital ayat-ayat mutasyabihat (Ibnul Fadani) untuk memudahkan pencarian dan murajaah santri.',
-      url: 'https://dukunexcel.github.io/loveQuran/',
-      category: "Pendidikan & Qur'an",
-      badge: 'Web Tool',
-      visibility: 'public',
-      videoUrl: '',
-      iconType: 'emoji',
-      iconValue: '✨',
-      accent: '#244034',
-      order: 3,
-      screenshots: [
-        {
-          url: '',
-          caption: 'Tambahkan screenshot tampilan pencarian ayat mutasyabihat melalui Mode Admin.'
-        }
-      ]
-    },
-    {
-      id: 'bri-reader',
-      name: 'BRI E-Statement Reader',
-      desc: 'Pembaca dan pengolah file e-statement rekening bank langsung dari browser untuk mempercepat rekap dan pemeriksaan transaksi.',
-      url: 'https://dukunexcel.github.io/brireader/',
-      category: 'Keuangan & Audit',
-      badge: 'PWA',
-      visibility: 'public',
-      videoUrl: '',
-      iconType: 'emoji',
-      iconValue: '🏦',
-      accent: '#00acc1',
-      order: 4,
-      screenshots: [
-        {
-          url: '',
-          caption: 'Tambahkan screenshot hasil parsing mutasi rekening melalui Mode Admin.'
-        }
-      ]
-    },
-    {
-      id: 'audit-dashboard',
-      name: 'Dashboard Audit Keuangan',
-      desc: 'Panel monitoring dan audit keuangan berbasis web untuk membantu peninjauan laporan secara ringkas dan cepat.',
-      url: 'https://dukunexcel.github.io/audit/',
-      category: 'Keuangan & Audit',
-      badge: 'Dashboard',
-      visibility: 'public',
-      videoUrl: '',
-      iconType: 'emoji',
-      iconValue: '📊',
-      accent: '#1b3027',
-      order: 5,
-      screenshots: [
-        {
-          url: '',
-          caption: 'Tambahkan screenshot ringkasan grafik audit keuangan melalui Mode Admin.'
-        }
-      ]
-    },
-    {
-      id: 'buqis-portal',
-      name: 'BUQIS Portal & APK',
-      desc: 'Portal ekosistem manajemen sekolah multi-lembaga (SD, SMP, TK) lengkap dengan pusat unduhan aplikasi Android.',
-      url: 'https://buqis.id/apk/',
-      category: 'Lembaga & Admin',
-      badge: 'Portal',
-      visibility: 'public',
-      videoUrl: '',
-      iconType: 'emoji',
-      iconValue: '🏫',
-      accent: '#2c5282',
-      order: 6,
-      screenshots: [
-        {
-          url: '',
-          caption: 'Tambahkan screenshot portal BUQIS atau tampilan aplikasi Android melalui Mode Admin.'
-        }
-      ]
-    },
-    {
-      id: 'ebtaq-ijazah',
-      name: 'Utilitas E-EBTAQ (F4)',
-      desc: 'Alat cetak identitas ijazah halaman 1 ukuran F4 presisi dan utilitas administrasi evaluasi lembaga Korcab Qiroati Demak.',
-      url: 'https://korcabqiroatidemak.github.io/',
-      category: 'Lembaga & Admin',
-      badge: 'Web Tool',
-      visibility: 'public',
-      videoUrl: '',
-      iconType: 'emoji',
-      iconValue: '🖨️',
-      accent: '#4b6382',
-      order: 7,
-      screenshots: [
-        {
-          url: '',
-          caption: 'Tambahkan screenshot pratinjau cetak F4 E-EBTAQ melalui Mode Admin.'
-        }
-      ]
-    }
-  ];
+  // Daftar aplikasi sekarang dimuat sepenuhnya dari Google Sheets (tidak di-hardcode).
+  const DEFAULT_APPS = [];
 
   // State
   const state = {
     apps: [],
+    skills: [],
     feedback: [],
     analytics: [],
     category: 'Semua',
@@ -429,6 +291,10 @@
           })).sort((a, b) => Number(a.order || 99) - Number(b.order || 99));
           lsSet(STORAGE_KEYS.apps, state.apps);
         }
+        if (Array.isArray(init.skills) && init.skills.length > 0) {
+          state.skills = init.skills;
+          lsSet(STORAGE_KEYS.skills, state.skills);
+        }
         if (Array.isArray(init.feedback)) {
           state.feedback = init.feedback;
           lsSet(STORAGE_KEYS.feedback, state.feedback);
@@ -528,10 +394,45 @@
   }
 
   // Render Skills (Portfolio)
+  function getDefaultSkillsFlat() {
+    const list = [];
+    let order = 1;
+    DEFAULT_SKILL_GROUPS.forEach((g) => {
+      g.items.forEach((item) => {
+        list.push({
+          id: 'sk-' + order,
+          group: g.title,
+          icon: g.icon,
+          name: item.name,
+          score: item.score,
+          order: order++
+        });
+      });
+    });
+    return list;
+  }
+
+  function groupSkills(flatList) {
+    const groups = [];
+    const map = {};
+    (flatList || []).forEach((s) => {
+      const gName = String(s.group || 'Lainnya').trim();
+      if (!map[gName]) {
+        map[gName] = { title: gName, icon: s.icon || 'code-2', items: [] };
+        groups.push(map[gName]);
+      }
+      map[gName].items.push({ name: s.name, score: Number(s.score || 5) });
+    });
+    return groups;
+  }
+
   function renderSkills() {
     const container = document.getElementById('skillsContainer');
     if (!container) return;
-    container.innerHTML = SKILL_GROUPS.map((group) => `
+    const source = (Array.isArray(state.skills) && state.skills.length > 0)
+      ? groupSkills(state.skills)
+      : DEFAULT_SKILL_GROUPS;
+    container.innerHTML = source.map((group) => `
       <div class="skill-col">
         <h3><i data-lucide="${escapeHtml(group.icon)}" style="width:17px;height:17px;color:var(--brand)"></i> ${escapeHtml(group.title)}</h3>
         ${group.items.map((item) => `
@@ -807,26 +708,159 @@
     document.getElementById('lightboxNextBtn').style.visibility = showNav ? 'visible' : 'hidden';
   }
 
+  function compressImageToBase64(file, maxWidth = 1280, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Format gambar tidak didukung.'));
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const mimeType = 'image/jpeg';
+          const dataUrl = canvas.toDataURL(mimeType, quality);
+          const base64 = dataUrl.split(',')[1];
+          resolve({
+            dataUrl,
+            base64,
+            mimeType,
+            filename: (file.name || 'screenshot.jpg').replace(/\.[^.]+$/, '') + '.jpg'
+          });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   // Screenshot Rows Editor inside App Modal
   function addScreenshotRow(url = '', caption = '') {
     const wrap = document.getElementById('screenshotRowsEditor');
     const row = document.createElement('div');
-    row.style.cssText = 'display:grid; grid-template-columns:1fr 1.2fr auto; gap:8px; align-items:center; padding:10px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--line);';
+    row.style.cssText = 'display:flex; flex-direction:column; gap:8px; padding:10px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--line);';
+    const hasThumb = url && String(url).trim();
     row.innerHTML = `
-      <input type="text" class="input ss-url" placeholder="./assets/screenshots/... atau URL" value="${escapeHtml(url)}" />
-      <input type="text" class="input ss-caption" placeholder="Caption di sebelah foto..." value="${escapeHtml(caption)}" />
-      <button type="button" class="icon-btn ss-remove" style="color:var(--danger)" title="Hapus baris screenshot">
-        <i data-lucide="trash-2" style="width:15px;height:15px"></i>
-      </button>`;
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div class="ss-thumb" style="width:56px; height:40px; border-radius:6px; overflow:hidden; border:1px solid var(--line); background:var(--surface); display:grid; place-items:center; flex-shrink:0;">
+          ${hasThumb ? `<img src="${escapeHtml(url)}" alt="preview" style="width:100%;height:100%;object-fit:cover;" />` : `<i data-lucide="image" style="width:16px;height:16px;color:var(--muted)"></i>`}
+        </div>
+        <input type="text" class="input ss-url" style="flex:1 1 180px;" placeholder="Upload foto atau tempel URL gambar..." value="${escapeHtml(url)}" />
+        <input type="file" class="ss-file" accept="image/*" hidden />
+        <button type="button" class="btn alt btn-sm ss-upload-btn" title="Upload screenshot dari perangkat ke Google Drive">
+          <i data-lucide="upload" style="width:14px;height:14px"></i> Upload
+        </button>
+        <button type="button" class="icon-btn ss-remove" style="color:var(--danger)" title="Hapus baris screenshot">
+          <i data-lucide="trash-2" style="width:15px;height:15px"></i>
+        </button>
+      </div>
+      <input type="text" class="input ss-caption" placeholder="Caption penjelasan fitur di sebelah foto..." value="${escapeHtml(caption)}" />`;
+
+    const urlInput = row.querySelector('.ss-url');
+    const thumbBox = row.querySelector('.ss-thumb');
+    const fileInput = row.querySelector('.ss-file');
+    const uploadBtn = row.querySelector('.ss-upload-btn');
+
+    function syncThumb(val) {
+      if (val && val.trim()) {
+        thumbBox.innerHTML = `<img src="${escapeHtml(val.trim())}" alt="preview" style="width:100%;height:100%;object-fit:cover;" />`;
+      } else {
+        thumbBox.innerHTML = `<i data-lucide="image" style="width:16px;height:16px;color:var(--muted)"></i>`;
+        refreshIcons();
+      }
+    }
+
+    urlInput.addEventListener('input', () => syncThumb(urlInput.value));
+    uploadBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      uploadBtn.disabled = true;
+      const oldHtml = uploadBtn.innerHTML;
+      uploadBtn.textContent = 'Mengolah...';
+      try {
+        const comp = await compressImageToBase64(file, 1280, 0.82);
+        if (state.gas.url && state.gas.key) {
+          uploadBtn.textContent = 'Upload...';
+          const appId = document.getElementById('appEditId').value || slugify(document.getElementById('appName').value || 'app');
+          const res = await gasPost({
+            action: 'upload_screenshot',
+            key: state.gas.key,
+            appId,
+            filename: comp.filename,
+            mimeType: comp.mimeType,
+            dataBase64: comp.base64
+          });
+          if (res && res.ok && res.url) {
+            urlInput.value = res.url;
+            syncThumb(res.url);
+            showToast('Foto berhasil diupload ke Google Drive!');
+          } else {
+            showToast('Gagal upload ke Drive: ' + ((res && res.error) || 'pastikan Code.gs sudah di-deploy ulang'));
+          }
+        } else {
+          // Fallback lokal jika GAS belum terhubung
+          urlInput.value = comp.dataUrl;
+          syncThumb(comp.dataUrl);
+          showToast('Mode lokal: gambar dimuat untuk pratinjau. Login Admin + GAS untuk upload permanen ke Drive.');
+        }
+      } catch (err) {
+        showToast('Gagal memproses foto: ' + err.message);
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.innerHTML = oldHtml;
+        fileInput.value = '';
+        refreshIcons();
+      }
+    });
+
     row.querySelector('.ss-remove').addEventListener('click', () => {
       if (wrap.children.length > 1) row.remove();
       else {
-        row.querySelector('.ss-url').value = '';
+        urlInput.value = '';
         row.querySelector('.ss-caption').value = '';
+        syncThumb('');
       }
     });
     wrap.appendChild(row);
     refreshIcons();
+  }
+
+  // Skills Editor Modal (Admin Only)
+  function addSkillRow(skill = {}) {
+    const wrap = document.getElementById('skillsRowsEditor');
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid; grid-template-columns:1.2fr 1.4fr 74px auto; gap:8px; align-items:center; padding:8px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--line);';
+    row.innerHTML = `
+      <input type="text" class="input sk-group" list="skillGroupList" placeholder="Grup / Kategori" value="${escapeHtml(skill.group || 'Data & Spreadsheet')}" />
+      <input type="text" class="input sk-name" placeholder="Nama skill..." value="${escapeHtml(skill.name || '')}" />
+      <input type="number" class="input sk-score" min="1" max="10" value="${Number(skill.score || 8)}" title="Skor 1 sampai 10" />
+      <button type="button" class="icon-btn sk-remove" style="color:var(--danger)" title="Hapus skill">
+        <i data-lucide="trash-2" style="width:15px;height:15px"></i>
+      </button>`;
+    row.querySelector('.sk-remove').addEventListener('click', () => row.remove());
+    wrap.appendChild(row);
+    refreshIcons();
+  }
+
+  function openSkillsModal() {
+    const wrap = document.getElementById('skillsRowsEditor');
+    wrap.innerHTML = '';
+    const list = (Array.isArray(state.skills) && state.skills.length > 0)
+      ? state.skills
+      : getDefaultSkillsFlat();
+    list.forEach((s) => addSkillRow(s));
+    openModal('skillsModal');
   }
 
   // App Modal
@@ -1240,6 +1274,55 @@
       state.search = e.target.value;
       renderApps();
     });
+    document.getElementById('btnEditSkills').addEventListener('click', openSkillsModal);
+    document.getElementById('btnAddSkillRow').addEventListener('click', () => addSkillRow({ group: 'Web & Aplikasi', score: 8 }));
+    document.getElementById('btnResetSkills').addEventListener('click', () => {
+      const wrap = document.getElementById('skillsRowsEditor');
+      wrap.innerHTML = '';
+      getDefaultSkillsFlat().forEach((s) => addSkillRow(s));
+      showToast('Daftar dikembalikan ke bawaan (klik Simpan untuk menerapkan).');
+    });
+    document.getElementById('skillsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const iconMap = {
+        'Data & Spreadsheet': 'table-2',
+        'Administrasi & Audit': 'shield-check',
+        'Web & Aplikasi': 'code-2',
+        'Desain & Visual': 'palette'
+      };
+      const rows = Array.from(document.querySelectorAll('#skillsRowsEditor > div'))
+        .map((row, idx) => {
+          const group = row.querySelector('.sk-group').value.trim() || 'Lainnya';
+          const name = row.querySelector('.sk-name').value.trim();
+          const score = Math.min(10, Math.max(1, Number(row.querySelector('.sk-score').value || 5)));
+          return {
+            id: 'sk-' + (idx + 1),
+            group,
+            icon: iconMap[group] || 'sparkles',
+            name,
+            score,
+            order: idx + 1
+          };
+        })
+        .filter((s) => s.name);
+
+      state.skills = rows;
+      lsSet(STORAGE_KEYS.skills, state.skills);
+
+      let msg = 'Keahlian diperbarui';
+      if (state.gas.url && state.gas.key) {
+        try {
+          const res = await gasPost({ action: 'save_skills', key: state.gas.key, skills: rows });
+          if (res && res.ok) msg += ' & tersimpan ke Sheets!';
+          else msg += ' (GAGAL ke Sheets: ' + ((res && res.error) || 'cek Code.gs') + ')';
+        } catch (err) {
+          msg += ' (GAGAL konek Sheets: ' + err.message + ')';
+        }
+      }
+      closeModal('skillsModal');
+      renderSkills();
+      showToast(msg);
+    });
     document.getElementById('btnAddApp').addEventListener('click', () => openAppModal(null));
     document.getElementById('btnAddScreenshotRow').addEventListener('click', () => addScreenshotRow('', ''));
     document.getElementById('detailEditBtn').addEventListener('click', () => {
@@ -1506,6 +1589,9 @@
         }
       } catch (_) {}
     }
+
+    const savedSkills = lsGet(STORAGE_KEYS.skills, null);
+    state.skills = (Array.isArray(savedSkills) && savedSkills.length > 0) ? savedSkills : getDefaultSkillsFlat();
 
     state.feedback = lsGet(STORAGE_KEYS.feedback, []);
     state.analytics = lsGet(STORAGE_KEYS.analytics, []);
