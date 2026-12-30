@@ -1500,3 +1500,34 @@ details.admin-gas-details[open] summary.admin-gas-summary {
     overflow: visible;
   }
 }
+
+
+/* Admin mode mobile card layout: prevent Edit/Delete/Buka from squishing text */
+@media (max-width: 760px) {
+  body.admin-mode .ps-list-card {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  body.admin-mode .ps-list-main {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  body.admin-mode .ps-list-actions {
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    gap: 8px;
+  }
+  .ps-list-card {
+    gap: 10px;
+  }
+  .ps-list-icon {
+    width: 50px;
+    height: 50px;
+  }
+  .ps-list-actions .btn.btn-sm {
+    padding: 6px 12px;
+  }
+}
