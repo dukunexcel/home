@@ -185,14 +185,66 @@
     }
   }
 
+  // History-aware Overlay Stack (handles Android hardware Back button)
+  const overlayStack = [];
+  let isPoppingFromHistory = false;
+
+  function pushOverlay(key) {
+    if (overlayStack[overlayStack.length - 1] === key) return;
+    overlayStack.push(key);
+    try {
+      history.pushState({ dukunOverlay: key }, '');
+    } catch (_) {}
+  }
+
+  function popOverlay(key) {
+    const idx = overlayStack.lastIndexOf(key);
+    if (idx === -1) return;
+    const isTop = idx === overlayStack.length - 1;
+    overlayStack.splice(idx, 1);
+    if (isTop && !isPoppingFromHistory) {
+      try {
+        if (history.state && history.state.dukunOverlay === key) {
+          history.back();
+        }
+      } catch (_) {}
+    }
+  }
+
+  window.addEventListener('popstate', () => {
+    if (overlayStack.length === 0) return;
+    const topKey = overlayStack.pop();
+    isPoppingFromHistory = true;
+    try {
+      if (topKey === 'lightboxModal') {
+        const el = document.getElementById('lightboxModal');
+        if (el) el.classList.remove('open');
+      } else if (topKey === 'mobileNavDrawer') {
+        const el = document.getElementById('mobileNavDrawer');
+        if (el) el.classList.remove('open');
+      } else {
+        const el = document.getElementById(topKey);
+        if (el) el.classList.remove('open');
+      }
+    } finally {
+      isPoppingFromHistory = false;
+    }
+  });
+
   // Modals
   function openModal(id) {
     const el = document.getElementById(id);
-    if (el) el.classList.add('open');
+    if (!el) return;
+    const alreadyOpen = el.classList.contains('open');
+    el.classList.add('open');
+    if (!alreadyOpen) pushOverlay(id);
   }
   function closeModal(id) {
     const el = document.getElementById(id);
-    if (el) el.classList.remove('open');
+    if (!el) return;
+    const wasOpen = el.classList.contains('open');
+    el.classList.remove('open');
+    if (wasOpen) popOverlay(id);
   }
 
   // Admin Mode
@@ -723,10 +775,16 @@
     state.lightboxItems = items;
     state.lightboxIndex = index;
     renderLightbox();
-    document.getElementById('lightboxModal').classList.add('open');
+    const el = document.getElementById('lightboxModal');
+    const alreadyOpen = el.classList.contains('open');
+    el.classList.add('open');
+    if (!alreadyOpen) pushOverlay('lightboxModal');
   }
   function closeLightbox() {
-    document.getElementById('lightboxModal').classList.remove('open');
+    const el = document.getElementById('lightboxModal');
+    const wasOpen = el.classList.contains('open');
+    el.classList.remove('open');
+    if (wasOpen) popOverlay('lightboxModal');
   }
   function renderLightbox() {
     const items = state.lightboxItems;
@@ -1259,10 +1317,18 @@
     const navDrawer = document.getElementById('mobileNavDrawer');
     if (menuBtn && navDrawer) {
       menuBtn.addEventListener('click', () => {
-        navDrawer.classList.toggle('open');
+        const opening = !navDrawer.classList.contains('open');
+        navDrawer.classList.toggle('open', opening);
+        if (opening) pushOverlay('mobileNavDrawer');
+        else popOverlay('mobileNavDrawer');
       });
       navDrawer.querySelectorAll('a, button').forEach((el) => {
-        el.addEventListener('click', () => navDrawer.classList.remove('open'));
+        el.addEventListener('click', () => {
+          if (navDrawer.classList.contains('open')) {
+            navDrawer.classList.remove('open');
+            popOverlay('mobileNavDrawer');
+          }
+        });
       });
     }
 
