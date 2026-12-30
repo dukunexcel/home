@@ -4,7 +4,7 @@
   // TEMPEL URL Web App Google Apps Script (/exec) Anda di bawah ini
   // agar SEMUA pengunjung (browser baru / Incognito) langsung membaca data dari Google Sheets.
   // Catatan: JANGAN menaruh ADMIN_KEY di sini — ADMIN_KEY hanya dimasukkan saat login Admin.
-  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyuQM4z29t6NfbyT9MEvuJuv2Cti3t1tvx9AeesywnycQ4oP8IjRMdj_02J5TKbm_1e/exec';
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyDvIa6JgE7iZTZY7uqGxdwzUMlLWlBG-wHVZCm7a7txl3YCNr6pLE_8mof8RKQTFoA/exec';
 
   const STORAGE_KEYS = {
     apps: 'dukunexcel_hub_apps_v2',
