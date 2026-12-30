@@ -1605,3 +1605,50 @@ details.edu-accordion {
   height: auto;
   background: #000;
 }
+
+
+/* Education time badge next to title + Editor rows */
+.edu-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin-bottom: 4px;
+}
+.edu-item-head b {
+  color: var(--ink);
+  font-size: 16px;
+}
+.edu-time {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--brand);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.edu-editor-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+.edu-editor-grid {
+  display: grid;
+  grid-template-columns: 76px 1.4fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .edu-editor-grid {
+    grid-template-columns: 72px 1fr auto;
+  }
+  .edu-editor-grid .edu-in-time {
+    grid-column: 1 / -1;
+  }
+}

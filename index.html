@@ -139,30 +139,18 @@
 
     <!-- PENDIDIKAN & PENGALAMAN -->
     <section id="pendidikan">
+      <div class="toolbar admin-only" style="margin-bottom:10px; justify-content:flex-end;">
+        <button id="btnEditEdu" class="btn alt btn-sm" type="button">
+          <i data-lucide="pencil" style="width:14px;height:14px"></i> Edit Riwayat
+        </button>
+      </div>
       <details class="edu-accordion">
         <summary class="edu-summary">
           <span class="edu-summary-title">Riwayat pendidikan &amp; pengalaman</span>
           <i data-lucide="chevron-down" class="edu-chevron" style="width:20px;height:20px"></i>
         </summary>
         <div class="edu-body">
-          <ol class="timeline">
-        <li>
-          <b>S2, Hukum Ekonomi</b><br />
-          Memperkuat perspektif regulasi, tata kelola, dan kepatuhan administrasi lembaga.
-        </li>
-        <li>
-          <b>S1, Ekonomi</b><br />
-          Dasar analisis data, keuangan, akuntansi, dan efisiensi proses kerja.
-        </li>
-        <li>
-          <b>Santri, Pesantren &amp; Madrasah</b><br />
-          Fondasi pengembangan aplikasi Al-Qur’an, tahfidh, dan pembelajaran Diniyah.
-        </li>
-        <li>
-          <b>Pengalaman Proyek &amp; Publikasi</b><br />
-          Merancang aplikasi Tata Usaha (TU) perkantoran, CBT ujian (SMP &amp; SMA), serta sistem penilaian SMP, SMA, TPQ, dan Diniyah. Dipublikasikan untuk umum: <strong>BUQIS</strong> &amp; <strong>Korcab Qiroati Demak</strong>; sebagian besar utilitas lain dibuat untuk kebutuhan internal &amp; pribadi.
-        </li>
-          </ol>
+          <ol id="eduTimeline" class="timeline"></ol>
         </div>
       </details>
     </section>
@@ -440,6 +428,33 @@
     </div>
   </div>
 
+
+  <!-- Modal Editor Riwayat Pendidikan & Pengalaman (Admin Only) -->
+  <div id="eduModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="eduModalTitle">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h3 id="eduModalTitle" class="serif" style="font-size:1.25rem;">Edit Riwayat Pendidikan &amp; Pengalaman</h3>
+        <button class="icon-btn" type="button" data-close="eduModal" aria-label="Tutup">
+          <i data-lucide="x" style="width:16px;height:16px"></i>
+        </button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+        Atur urutan alur, <strong>Judul</strong>, <strong>Waktu</strong> (akan tampil di sebelah judul), dan deskripsi. Perubahan disimpan ke tab <code>EDUCATION</code> di Google Sheets.
+      </p>
+      <form id="eduForm" class="form-stack">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button id="btnAddEduRow" class="btn alt btn-sm" type="button">+ Tambah Riwayat</button>
+          <button id="btnResetEdu" class="btn alt btn-sm" type="button">Reset ke Bawaan</button>
+        </div>
+        <div id="eduRowsEditor" style="display:flex; flex-direction:column; gap:10px; max-height:54vh; overflow-y:auto; padding-right:4px;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px;">
+          <button class="btn alt" type="button" data-close="eduModal">Batal</button>
+          <button class="btn" type="submit">Simpan Riwayat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal Tambah / Edit App (Admin Only) -->
   <div id="appModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
     <div class="modal-box wide">
@@ -464,6 +479,9 @@
               <option value="Dashboard">Dashboard</option>
               <option value="Portal">Portal</option>
               <option value="AppSheet">AppSheet</option>
+              <option value="APK">APK</option>
+              <option value="Excel">Excel</option>
+              <option value="Template">Template</option>
             </select>
           </div>
         </div>

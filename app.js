@@ -12,7 +12,8 @@
     analytics: 'dukunexcel_hub_analytics_v1',
     theme: 'dukunexcel_hub_theme_v1',
     gas: 'dukunexcel_hub_gas_v1',
-    skills: 'dukunexcel_hub_skills_v1'
+    skills: 'dukunexcel_hub_skills_v1',
+    education: 'dukunexcel_hub_education_v1'
   };
 
   const DEFAULT_SKILL_GROUPS = [
@@ -65,6 +66,7 @@
   const state = {
     apps: [],
     skills: [],
+    education: [],
     feedback: [],
     analytics: [],
     category: 'Semua',
@@ -347,6 +349,10 @@
           state.skills = init.skills;
           lsSet(STORAGE_KEYS.skills, state.skills);
         }
+        if (Array.isArray(init.education) && init.education.length > 0) {
+          state.education = init.education.sort((a, b) => Number(a.order || 99) - Number(b.order || 99));
+          lsSet(STORAGE_KEYS.education, state.education);
+        }
         if (Array.isArray(init.feedback)) {
           state.feedback = init.feedback;
           lsSet(STORAGE_KEYS.feedback, state.feedback);
@@ -608,7 +614,7 @@
               <button class="icon-btn admin-only" style="width:30px;height:30px" type="button" data-action="edit" data-id="${escapeHtml(app.id)}" title="Edit shortcut"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
               <button class="icon-btn admin-only" style="width:30px;height:30px;color:var(--danger)" type="button" data-action="delete" data-id="${escapeHtml(app.id)}" title="Hapus shortcut"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
               ${canOpenLink && app.url
-                ? `<a class="btn btn-sm" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">Buka</a>`
+                ? `<a class="btn btn-sm" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">${['APK', 'Excel', 'Template'].includes(String(app.badge || '')) ? 'Unduh' : 'Buka'}</a>`
                 : `<button class="btn alt btn-sm" type="button" data-action="detail" data-id="${escapeHtml(app.id)}">Detail</button>`}
             </div>
           </article>`;
@@ -689,7 +695,8 @@
       openBtn.href = safeUrl(app.url);
       openBtn.setAttribute('target', '_blank');
       openBtn.className = 'ps-cta';
-      openBtn.textContent = 'Buka Aplikasi';
+      const b = String(app.badge || '');
+      openBtn.textContent = b === 'APK' ? 'Unduh APK' : (['Excel', 'Template'].includes(b) ? 'Unduh File' : 'Buka Aplikasi');
       openBtn.onclick = () => {
         trackEvent('click', app.id, app.name);
         setTimeout(renderApps, 120);
@@ -1292,10 +1299,94 @@
     showToast('CSV tanggapan berhasil diunduh.');
   }
 
+
+  const DEFAULT_EDUCATION = [
+    {
+      id: 'edu-1',
+      order: 1,
+      title: 'S2, Hukum Ekonomi',
+      time: '',
+      desc: 'Memperkuat perspektif regulasi, tata kelola, dan kepatuhan administrasi lembaga.'
+    },
+    {
+      id: 'edu-2',
+      order: 2,
+      title: 'S1, Ekonomi',
+      time: '',
+      desc: 'Dasar analisis data, keuangan, akuntansi, dan efisiensi proses kerja.'
+    },
+    {
+      id: 'edu-3',
+      order: 3,
+      title: 'Santri, Pesantren & Madrasah',
+      time: '',
+      desc: 'Fondasi pengembangan aplikasi Al-Qur’an, tahfidh, dan pembelajaran Diniyah.'
+    },
+    {
+      id: 'edu-4',
+      order: 4,
+      title: 'Pengalaman Proyek & Publikasi',
+      time: '',
+      desc: 'Merancang aplikasi Tata Usaha (TU) perkantoran, CBT ujian (SMP & SMA), serta sistem penilaian SMP, SMA, TPQ, dan Diniyah. Dipublikasikan untuk umum: BUQIS & Korcab Qiroati Demak; sebagian besar utilitas lain dibuat untuk kebutuhan internal & pribadi.'
+    }
+  ];
+
+  function renderEducation() {
+    const list = document.getElementById('eduTimeline');
+    if (!list) return;
+    const source = (Array.isArray(state.education) && state.education.length > 0)
+      ? state.education.slice().sort((a, b) => Number(a.order || 99) - Number(b.order || 99))
+      : DEFAULT_EDUCATION;
+
+    list.innerHTML = source.map((item) => `
+      <li>
+        <div class="edu-item-head">
+          <b>${escapeHtml(item.title)}</b>
+          ${item.time && String(item.time).trim() ? `<span class="edu-time">${escapeHtml(item.time)}</span>` : ''}
+        </div>
+        <div>${escapeHtml(item.desc)}</div>
+      </li>
+    `).join('');
+  }
+
+  function addEduRow(item = {}) {
+    const wrap = document.getElementById('eduRowsEditor');
+    if (!wrap) return;
+    const nextOrder = wrap.querySelectorAll('.edu-editor-row').length + 1;
+    const row = document.createElement('div');
+    row.className = 'edu-editor-row';
+    row.dataset.id = item.id || ('edu-' + Date.now() + '-' + Math.floor(Math.random() * 999));
+    row.innerHTML = `
+      <div class="edu-editor-grid">
+        <input type="number" min="1" class="input edu-in-order" placeholder="Urutan" title="Urutan alur" value="${escapeHtml(item.order ?? nextOrder)}" />
+        <input type="text" class="input edu-in-title" placeholder="Judul (misal: S2, Hukum Ekonomi)" value="${escapeHtml(item.title || '')}" />
+        <input type="text" class="input edu-in-time" placeholder="Waktu (misal: 2020 - 2022)" value="${escapeHtml(item.time || '')}" />
+        <button type="button" class="icon-btn edu-remove" style="color:var(--danger)" title="Hapus baris">
+          <i data-lucide="trash-2" style="width:15px;height:15px"></i>
+        </button>
+      </div>
+      <textarea class="textarea edu-in-desc" style="min-height:60px;" placeholder="Deskripsi singkat pendidikan atau pengalaman...">${escapeHtml(item.desc || '')}</textarea>`;
+    row.querySelector('.edu-remove').addEventListener('click', () => row.remove());
+    wrap.appendChild(row);
+    refreshIcons();
+  }
+
+  function openEduModal() {
+    const wrap = document.getElementById('eduRowsEditor');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const source = (Array.isArray(state.education) && state.education.length > 0)
+      ? state.education.slice().sort((a, b) => Number(a.order || 99) - Number(b.order || 99))
+      : DEFAULT_EDUCATION;
+    source.forEach((item) => addEduRow(item));
+    openModal('eduModal');
+  }
+
   function renderAll() {
     renderCategoryChips();
     renderApps();
     renderSkills();
+    renderEducation();
     renderAppSelects();
     renderFeedback();
     updateGasBadge();
@@ -1394,6 +1485,48 @@
       renderApps();
     });
     document.getElementById('btnEditSkills').addEventListener('click', openSkillsModal);
+    const btnEditEdu = document.getElementById('btnEditEdu');
+    if (btnEditEdu) btnEditEdu.addEventListener('click', openEduModal);
+    const btnAddEduRow = document.getElementById('btnAddEduRow');
+    if (btnAddEduRow) btnAddEduRow.addEventListener('click', () => addEduRow({}));
+    const btnResetEdu = document.getElementById('btnResetEdu');
+    if (btnResetEdu) btnResetEdu.addEventListener('click', () => {
+      const wrap = document.getElementById('eduRowsEditor');
+      wrap.innerHTML = '';
+      DEFAULT_EDUCATION.forEach((e) => addEduRow(e));
+      showToast('Daftar riwayat dikembalikan ke bawaan (klik Simpan untuk menerapkan).');
+    });
+    const eduForm = document.getElementById('eduForm');
+    if (eduForm) eduForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rows = Array.from(document.querySelectorAll('#eduRowsEditor .edu-editor-row'));
+      const newEdu = rows.map((r, idx) => ({
+        id: r.dataset.id || ('edu-' + (idx + 1)),
+        order: Number(r.querySelector('.edu-in-order').value || (idx + 1)),
+        title: r.querySelector('.edu-in-title').value.trim(),
+        time: r.querySelector('.edu-in-time').value.trim(),
+        desc: r.querySelector('.edu-in-desc').value.trim()
+      }))
+      .filter((item) => item.title)
+      .sort((a, b) => a.order - b.order);
+
+      state.education = newEdu;
+      lsSet(STORAGE_KEYS.education, state.education);
+      let msg = 'Riwayat pendidikan & pengalaman disimpan secara lokal.';
+      if (state.gas.url && state.gas.key) {
+        try {
+          const res = await gasPost({ action: 'save_education', key: state.gas.key, education: newEdu });
+          if (res && res.ok) msg = 'Riwayat disimpan ke Google Sheets (tab EDUCATION).';
+          else msg = 'Simpan lokal saja (gagal Sheets: ' + ((res && res.error) || 'error') + ')';
+        } catch (_) {
+          msg = 'Simpan lokal saja (gagal koneksi Sheets).';
+        }
+      }
+      closeModal('eduModal');
+      renderEducation();
+      showToast(msg);
+    });
+
     document.getElementById('btnAddSkillRow').addEventListener('click', () => addSkillRow({ group: 'Web & Aplikasi', score: 8 }));
     document.getElementById('btnResetSkills').addEventListener('click', () => {
       const wrap = document.getElementById('skillsRowsEditor');
@@ -1783,6 +1916,8 @@
 
     const savedSkills = lsGet(STORAGE_KEYS.skills, null);
     state.skills = (Array.isArray(savedSkills) && savedSkills.length > 0) ? savedSkills : getDefaultSkillsFlat();
+    const savedEdu = lsGet(STORAGE_KEYS.education, null);
+    state.education = (Array.isArray(savedEdu) && savedEdu.length > 0) ? savedEdu : DEFAULT_EDUCATION.slice();
 
     state.feedback = lsGet(STORAGE_KEYS.feedback, []);
     state.analytics = lsGet(STORAGE_KEYS.analytics, []);
