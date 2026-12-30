@@ -1652,3 +1652,50 @@ details.edu-accordion {
     grid-column: 1 / -1;
   }
 }
+
+/* Collapsible install & setup guide below CTA in detail modal */
+.ps-guide {
+  margin-top: 10px;
+  border: 1px solid rgba(240, 188, 74, 0.34);
+  background: rgba(240, 188, 74, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+}
+:root[data-theme="light"] .ps-guide {
+  border-color: rgba(180, 128, 16, 0.30);
+  background: rgba(240, 188, 74, 0.12);
+}
+.ps-guide-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  user-select: none;
+}
+.ps-guide-summary::-webkit-details-marker { display: none; }
+.ps-guide-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ps-guide-chevron {
+  transition: transform 0.2s ease;
+}
+.ps-guide[open] .ps-guide-chevron {
+  transform: rotate(180deg);
+}
+.ps-guide-body {
+  padding: 0 14px 12px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-line;
+  border-top: 1px solid rgba(240, 188, 74, 0.18);
+  padding-top: 10px;
+}

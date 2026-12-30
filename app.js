@@ -711,6 +711,23 @@
       };
     }
 
+    // Collapsible install & setup guide below CTA
+    const guideEl = document.getElementById('detailInstallGuide');
+    const guideBody = document.getElementById('detailInstallNote');
+    if (guideEl && guideBody) {
+      guideEl.open = false;
+      const customNote = String(app.installNote || '').trim();
+      const defaultApkNote = 'File APK ini diunduh di luar Play Store sehingga Android mungkin menampilkan peringatan keamanan.\n\n1. Saat mengunduh atau membuka file, pilih Tetap unduh / Tetap instal.\n2. Jika diminta, izinkan Sumber tidak dikenal untuk browser atau pengelola file Anda.\n3. Setelah terpasang, buka aplikasi dan ikuti panduan pengaturan awal di dalam aplikasi.';
+      const noteText = customNote || (String(app.badge || '') === 'APK' ? defaultApkNote : '');
+      if (noteText) {
+        guideBody.textContent = noteText;
+        guideEl.style.display = 'block';
+      } else {
+        guideBody.textContent = '';
+        guideEl.style.display = 'none';
+      }
+    }
+
     // Chips under "Tentang aplikasi ini"
     const chipsWrap = document.getElementById('detailChips');
     const chipList = [app.category || 'Umum', app.badge || 'PWA', isPrivate ? 'Privat' : 'Publik'];
@@ -986,6 +1003,7 @@
     document.getElementById('appCategory').value = app ? (app.category || 'Umum') : 'Utilitas Harian';
     document.getElementById('appOrder').value = app ? (app.order || 10) : (state.apps.length + 1);
     document.getElementById('appDesc').value = app ? (app.desc || '') : '';
+    document.getElementById('appInstallNote').value = app ? (app.installNote || '') : '';
     document.getElementById('appIconType').value = app ? (app.iconType || 'emoji') : 'emoji';
     document.getElementById('appIconValue').value = app ? (app.iconValue || '🚀') : '🚀';
     document.getElementById('appAccent').value = app ? (app.accent || '#1b3027') : '#1b3027';
@@ -1678,6 +1696,7 @@
         category: document.getElementById('appCategory').value.trim() || 'Umum',
         order: Number(document.getElementById('appOrder').value || 99),
         desc: document.getElementById('appDesc').value.trim(),
+        installNote: document.getElementById('appInstallNote').value.trim(),
         iconType: document.getElementById('appIconType').value,
         iconValue: document.getElementById('appIconValue').value.trim() || '🚀',
         accent: document.getElementById('appAccent').value || '#1b3027',

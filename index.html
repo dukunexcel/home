@@ -348,6 +348,18 @@
         <!-- Full-Width CTA Button (like Play Store "Instal") -->
         <a id="detailOpenBtn" class="ps-cta" href="#" target="_blank" rel="noopener noreferrer">Buka Aplikasi</a>
 
+        <!-- Collapsible Install / Setup Guide (optional) -->
+        <details id="detailInstallGuide" class="ps-guide" style="display:none;">
+          <summary class="ps-guide-summary">
+            <span class="ps-guide-title">
+              <i data-lucide="info" style="width:15px;height:15px;flex-shrink:0;"></i>
+              Panduan instal &amp; pengaturan awal
+            </span>
+            <i data-lucide="chevron-down" class="ps-guide-chevron" style="width:16px;height:16px;flex-shrink:0;"></i>
+          </summary>
+          <div id="detailInstallNote" class="ps-guide-body"></div>
+        </details>
+
         <!-- Video Promo (optional, compact banner above screenshots) -->
         <div id="detailVideoWrap" style="display:none; margin-top:18px;"></div>
 
@@ -525,6 +537,12 @@
         <div>
           <label class="field-label" for="appDesc">Deskripsi Singkat</label>
           <textarea id="appDesc" class="textarea" style="min-height:66px;" placeholder="Jelaskan kegunaan aplikasi secara ringkas..."></textarea>
+        </div>
+
+        <div>
+          <label class="field-label" for="appInstallNote">Catatan / Panduan Instal &amp; Pengaturan Awal (opsional)</label>
+          <textarea id="appInstallNote" class="textarea" style="min-height:76px;" placeholder="Contoh:&#10;1. Izinkan sumber tidak dikenal saat memasang APK.&#10;2. Buka aplikasi lalu login dengan akun demo atau atur URL server."></textarea>
+          <div class="tiny" style="margin-top:4px; color:var(--muted);">Ditampilkan sebagai panel terlipat tepat di bawah tombol Unduh/Buka. Jika kosong pada badge APK, tips izin sumber tidak dikenal tampil otomatis.</div>
         </div>
 
         <div class="form-row-3" style="align-items:end;">
