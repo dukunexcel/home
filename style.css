@@ -1531,3 +1531,42 @@ details.admin-gas-details[open] summary.admin-gas-summary {
     padding: 6px 12px;
   }
 }
+
+
+/* Fix double gold line in Riwayat Pendidikan accordion (single unified timeline) */
+details.edu-accordion {
+  border-left: 1px solid var(--line);
+  border-top: 3px solid var(--gold);
+}
+.edu-body {
+  padding: 14px 20px 20px;
+}
+.edu-body .timeline {
+  margin-top: 2px;
+  margin-left: 4px;
+  padding-left: 20px;
+  border-left: 2px solid var(--gold);
+}
+.edu-body .timeline li {
+  position: relative;
+  margin-bottom: 18px;
+}
+.edu-body .timeline li::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+@media (max-width: 760px) {
+  summary.edu-summary {
+    font-size: 1.2rem;
+    padding: 15px 16px;
+  }
+  .edu-body {
+    padding: 12px 16px 18px;
+  }
+}
