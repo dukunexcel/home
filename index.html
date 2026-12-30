@@ -560,17 +560,19 @@
         </button>
       </div>
       <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-        Masukkan URL Apps Script (<code>/exec</code>) dan <code>ADMIN_KEY</code> dari <code>Code.gs</code> untuk membuka fitur edit/hapus, akses link privat, video promo, dan moderasi Insight.
+        Masukkan kata sandi untuk membuka fitur edit/hapus, akses link privat, video promo, dan moderasi Insight.
       </p>
       <form id="adminLoginForm" class="form-stack">
         <div>
-          <label class="field-label" for="adminGasUrl">URL Apps Script (/exec)</label>
-          <input id="adminGasUrl" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          <label class="field-label" for="adminKeyInput">Kata Sandi</label>
+          <input id="adminKeyInput" class="input" type="password" placeholder="Masukkan kata sandi admin" autocomplete="current-password" />
         </div>
-        <div>
-          <label class="field-label" for="adminKeyInput">ADMIN_KEY</label>
-          <input id="adminKeyInput" class="input" type="password" placeholder="Default: dukunexcel-admin" />
-        </div>
+        <details id="adminGasDetails" class="admin-gas-details">
+          <summary class="admin-gas-summary">URL Apps Script</summary>
+          <div style="margin-top:8px;">
+            <input id="adminGasUrl" class="input" type="url" placeholder="Tempel URL /exec secara manual (opsional)" autocomplete="off" />
+          </div>
+        </details>
         <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; padding-top:4px;">
           <button id="btnLocalAdmin" class="btn alt btn-sm" type="button">Masuk Mode Lokal</button>
           <button class="btn btn-sm" type="submit">Verifikasi &amp; Masuk</button>
@@ -594,8 +596,8 @@
           <input id="gasUrlInput" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div>
-          <label class="field-label" for="gasKeyInput">ADMIN_KEY</label>
-          <input id="gasKeyInput" class="input" type="password" placeholder="Kunci admin dari Code.gs" />
+          <label class="field-label" for="gasKeyInput">Kata Sandi</label>
+          <input id="gasKeyInput" class="input" type="password" placeholder="Masukkan kata sandi admin" />
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; padding-top:4px;">
           <button id="btnDisconnectGas" class="btn btn-danger btn-sm" type="button">Putus Koneksi</button>

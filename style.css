@@ -1468,3 +1468,22 @@ main, main section {
     max-width: 156px;
   }
 }
+
+
+/* Collapsed URL Apps Script toggle in Admin Login modal */
+details.admin-gas-details {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+}
+summary.admin-gas-summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  user-select: none;
+}
+details.admin-gas-details[open] summary.admin-gas-summary {
+  color: var(--brand);
+}

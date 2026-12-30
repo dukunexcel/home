@@ -1277,8 +1277,10 @@
         setAdminMode(false);
         showToast('Keluar dari Mode Admin (kembali ke tampilan pengunjung).');
       } else {
-        document.getElementById('adminGasUrl').value = state.gas.url || DEFAULT_GAS_URL || '';
+        document.getElementById('adminGasUrl').value = '';
         document.getElementById('adminKeyInput').value = state.gas.key || '';
+        const gasDet = document.getElementById('adminGasDetails');
+        if (gasDet) gasDet.open = false;
         openModal('adminLoginModal');
       }
     });
@@ -1291,7 +1293,8 @@
 
     document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const url = document.getElementById('adminGasUrl').value.trim();
+      const typedUrl = document.getElementById('adminGasUrl').value.trim();
+      const url = typedUrl || state.gas.url || DEFAULT_GAS_URL || '';
       const key = document.getElementById('adminKeyInput').value.trim();
       if (!url) {
         closeModal('adminLoginModal');
@@ -1299,7 +1302,7 @@
         showToast('Mode Admin Lokal aktif (belum terhubung Sheets).');
         return;
       }
-      if (!key) return showToast('Masukkan ADMIN_KEY untuk verifikasi ke Apps Script.');
+      if (!key) return showToast('Masukkan Kata Sandi untuk verifikasi ke Apps Script.');
       try {
         const res = await fetch(`${url}?action=insight&key=${encodeURIComponent(key)}`);
         const json = await res.json();
