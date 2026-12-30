@@ -424,24 +424,25 @@
     const u = String(rawUrl || '').trim();
     if (!u) return '';
     // YouTube watch / shorts / youtu.be
+    const isShort = /youtube\.com\/shorts\//i.test(u);
     const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
     if (ytMatch) {
       const embed = `https://www.youtube.com/embed/${ytMatch[1]}`;
-      return `<div class="rounded-xl overflow-hidden border" style="border-color:var(--border); background:#000; aspect-ratio:16/9;">
-        <iframe src="${escapeHtml(embed)}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      return `<div class="video-embed-box${isShort ? ' portrait' : ''}">
+        <iframe src="${escapeHtml(embed)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
       </div>`;
     }
     // Google Drive file link
     const gdMatch = u.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
     if (gdMatch) {
       const embed = `https://drive.google.com/file/d/${gdMatch[1]}/preview`;
-      return `<div class="rounded-xl overflow-hidden border" style="border-color:var(--border); background:#000; aspect-ratio:16/9;">
-        <iframe src="${escapeHtml(embed)}" class="w-full h-full" frameborder="0" allow="autoplay"></iframe>
+      return `<div class="video-embed-box">
+        <iframe src="${escapeHtml(embed)}" allow="autoplay" loading="lazy"></iframe>
       </div>`;
     }
     // Direct mp4/webm/ogg video
-    return `<div class="rounded-xl overflow-hidden border" style="border-color:var(--border); background:#000;">
-      <video src="${escapeHtml(u)}" controls playsinline class="w-full max-h-80"></video>
+    return `<div class="video-embed-box direct">
+      <video src="${escapeHtml(u)}" controls playsinline preload="metadata"></video>
     </div>`;
   }
 
