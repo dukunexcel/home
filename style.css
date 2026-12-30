@@ -1487,3 +1487,16 @@ summary.admin-gas-summary {
 details.admin-gas-details[open] summary.admin-gas-summary {
   color: var(--brand);
 }
+
+
+/* Center hero lead paragraph on mobile */
+@media (max-width: 760px) {
+  .hero p.lead {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero-logo-clean {
+    margin-top: 6px;
+    overflow: visible;
+  }
+}
