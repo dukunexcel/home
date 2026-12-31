@@ -746,14 +746,21 @@
 
     // Horizontal Play Store-style screenshot carousel
     const albumList = document.getElementById('detailAlbumList');
-    const shots = Array.isArray(app.screenshots) && app.screenshots.length > 0
-      ? app.screenshots.filter((s) => (s.url && s.url.trim()) || (s.caption && s.caption.trim()))
-      : [];
+    const carouselWrap = albumList ? albumList.closest('.ps-carousel-wrap') : null;
+    const rawShots = Array.isArray(app.screenshots) ? app.screenshots : [];
+    const shots = state.isAdmin
+      ? rawShots.filter((s) => (s.url && String(s.url).trim()) || (s.caption && String(s.caption).trim()))
+      : rawShots.filter((s) => s.url && String(s.url).trim());
     const zoomable = shots.filter((s) => s.url && String(s.url).trim());
 
-    if (shots.length === 0) {
+    if (shots.length === 0 && !state.isAdmin) {
+      albumList.innerHTML = '';
+      if (carouselWrap) carouselWrap.style.display = 'none';
+    } else if (shots.length === 0) {
+      if (carouselWrap) carouselWrap.style.display = '';
       albumList.innerHTML = `<div class="ps-slide-empty"><i data-lucide="image" style="width:28px;height:28px;opacity:0.5"></i><span>Belum ada screenshot untuk aplikasi ini.</span></div>`;
     } else {
+      if (carouselWrap) carouselWrap.style.display = '';
       albumList.innerHTML = shots.map((shot, idx) => {
         const hasUrl = shot.url && String(shot.url).trim();
         const zoomIdx = hasUrl ? zoomable.findIndex((z) => z === shot) : -1;
