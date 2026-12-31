@@ -1699,3 +1699,47 @@ details.edu-accordion {
   border-top: 1px solid rgba(240, 188, 74, 0.18);
   padding-top: 10px;
 }
+
+/* Multi-platform secondary links below main CTA */
+.ps-alt-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ps-alt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-2, rgba(255,255,255,0.06));
+  border: 1px solid var(--line);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.ps-alt-btn:hover {
+  border-color: var(--brand);
+  background: rgba(92, 199, 181, 0.12);
+  transform: translateY(-1px);
+}
+:root[data-theme="light"] .ps-alt-btn {
+  background: #f3f7f6;
+}
+.extra-link-row {
+  display: grid;
+  grid-template-columns: 105px 1fr 1.3fr auto;
+  gap: 6px;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .extra-link-row {
+    grid-template-columns: 92px 1fr auto;
+  }
+  .extra-link-row .el-url {
+    grid-column: 1 / -1;
+  }
+}

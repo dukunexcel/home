@@ -348,6 +348,9 @@
         <!-- Full-Width CTA Button (like Play Store "Instal") -->
         <a id="detailOpenBtn" class="ps-cta" href="#" target="_blank" rel="noopener noreferrer">Buka Aplikasi</a>
 
+        <!-- Multi-platform / Extra Links (optional) -->
+        <div id="detailAltLinks" class="ps-alt-links" style="display:none;"></div>
+
         <!-- Collapsible Install / Setup Guide (optional) -->
         <details id="detailInstallGuide" class="ps-guide" style="display:none;">
           <summary class="ps-guide-summary">
@@ -492,6 +495,8 @@
               <option value="Portal">Portal</option>
               <option value="AppSheet">AppSheet</option>
               <option value="APK">APK</option>
+              <option value="EXE">EXE</option>
+              <option value="iOS">iOS</option>
               <option value="Excel">Excel</option>
               <option value="Template">Template</option>
             </select>
@@ -542,7 +547,18 @@
         <div>
           <label class="field-label" for="appInstallNote">Catatan / Panduan Instal &amp; Pengaturan Awal (opsional)</label>
           <textarea id="appInstallNote" class="textarea" style="min-height:76px;" placeholder="Contoh:&#10;1. Izinkan sumber tidak dikenal saat memasang APK.&#10;2. Buka aplikasi lalu login dengan akun demo atau atur URL server."></textarea>
-          <div class="tiny" style="margin-top:4px; color:var(--muted);">Ditampilkan sebagai panel terlipat tepat di bawah tombol Unduh/Buka. Jika kosong pada badge APK, tips izin sumber tidak dikenal tampil otomatis.</div>
+          <div class="tiny" style="margin-top:4px; color:var(--muted);">Ditampilkan sebagai panel terlipat tepat di bawah tombol Unduh/Buka. Jika kosong, tips Android otomatis tampil untuk badge <b>APK</b> dan tips Windows SmartScreen otomatis tampil untuk badge <b>EXE</b>.</div>
+        </div>
+
+        <div style="border-top:1px solid var(--line); padding-top:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <div>
+              <div class="field-label" style="margin:0;">Link Tambahan / Multi-Platform (opsional)</div>
+              <div class="tiny" style="color:var(--muted);">Tambahkan versi lain (mis. EXE Windows, iOS, APK) agar tampil sebagai tombol sekunder di halaman detail.</div>
+            </div>
+            <button id="addExtraLinkBtn" class="btn alt btn-sm" type="button" style="white-space:nowrap;">+ Link</button>
+          </div>
+          <div id="extraLinksEditor" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
         <div class="form-row-3" style="align-items:end;">

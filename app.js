@@ -602,6 +602,7 @@
                 <div class="ps-list-sub">${escapeHtml(app.desc || (app.category || 'Umum'))}</div>
                 <div class="ps-list-meta">
                   ${rStats.avg ? `<span class="ps-meta-pill">${rStats.avg} ★</span>` : `<span class="ps-meta-pill">${escapeHtml(app.badge || 'PWA')}</span>`}
+                  ${getValidExtraLinks(app).length > 0 ? `<span class="ps-meta-pill">+${escapeHtml(getValidExtraLinks(app).map((l) => l.type).slice(0, 2).join('/'))}</span>` : ''}
                   <span class="ps-meta-dot">${escapeHtml(app.category || 'Umum')}</span>
                   ${isPrivate ? `<span class="ps-meta-pill gold">Privat</span>` : ''}
                   ${hasVideo ? `<span class="ps-meta-pill">Video</span>` : ''}
@@ -614,7 +615,7 @@
               <button class="icon-btn admin-only" style="width:30px;height:30px" type="button" data-action="edit" data-id="${escapeHtml(app.id)}" title="Edit shortcut"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
               <button class="icon-btn admin-only" style="width:30px;height:30px;color:var(--danger)" type="button" data-action="delete" data-id="${escapeHtml(app.id)}" title="Hapus shortcut"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
               ${canOpenLink && app.url
-                ? `<a class="btn btn-sm" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">${['APK', 'Excel', 'Template'].includes(String(app.badge || '')) ? 'Unduh' : 'Buka'}</a>`
+                ? `<a class="btn btn-sm" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">${getCtaLabelForBadge(app.badge, true)}</a>`
                 : `<button class="btn alt btn-sm" type="button" data-action="detail" data-id="${escapeHtml(app.id)}">Detail</button>`}
             </div>
           </article>`;
@@ -668,6 +669,35 @@
   }
 
   // Detail & Album Screenshot Modal (Photo Left + Caption Right + Zoom)
+  function getCtaLabelForBadge(badge, shortMode = false) {
+    const b = String(badge || '');
+    if (b === 'APK') return shortMode ? 'Unduh' : 'Unduh APK';
+    if (b === 'EXE') return shortMode ? 'Unduh' : 'Unduh (.exe)';
+    if (b === 'iOS') return shortMode ? 'iOS' : 'Buka di iOS';
+    if (['Excel', 'Template'].includes(b)) return shortMode ? 'Unduh' : 'Unduh File';
+    return shortMode ? 'Buka' : 'Buka Aplikasi';
+  }
+
+  function getPlatformIcon(type) {
+    const t = String(type || '').toLowerCase();
+    if (t === 'apk' || t === 'android') return 'smartphone';
+    if (t === 'exe' || t === 'windows') return 'monitor';
+    if (t === 'ios') return 'smartphone';
+    if (t === 'excel' || t === 'template') return 'file-spreadsheet';
+    if (t === 'pwa' || t === 'web') return 'globe';
+    return 'external-link';
+  }
+
+  function getValidExtraLinks(app) {
+    return (Array.isArray(app && app.extraLinks) ? app.extraLinks : [])
+      .map((l) => ({
+        type: String((l && l.type) || 'Web').trim() || 'Web',
+        label: String((l && l.label) || '').trim(),
+        url: safeUrl((l && l.url) || '')
+      }))
+      .filter((l) => Boolean(l.url));
+  }
+
   function openDetailModal(app) {
     state.activeDetailId = app.id;
     const iconBox = document.getElementById('detailIconBox');
@@ -695,8 +725,7 @@
       openBtn.href = safeUrl(app.url);
       openBtn.setAttribute('target', '_blank');
       openBtn.className = 'ps-cta';
-      const b = String(app.badge || '');
-      openBtn.textContent = b === 'APK' ? 'Unduh APK' : (['Excel', 'Template'].includes(b) ? 'Unduh File' : 'Buka Aplikasi');
+      openBtn.textContent = getCtaLabelForBadge(app.badge, false);
       openBtn.onclick = () => {
         trackEvent('click', app.id, app.name);
         setTimeout(renderApps, 120);
@@ -711,14 +740,42 @@
       };
     }
 
+    // Multi-platform / Extra Links below CTA
+    const altWrap = document.getElementById('detailAltLinks');
+    if (altWrap) {
+      const extras = canOpen ? getValidExtraLinks(app) : [];
+      if (extras.length > 0) {
+        altWrap.innerHTML = extras.map((l) => {
+          const btnLabel = l.label || (l.type === 'EXE' ? 'Unduh Windows (.exe)' : (l.type === 'APK' ? 'Unduh APK' : (l.type === 'iOS' ? 'Versi iOS' : (l.type === 'Excel' ? 'Versi Excel' : l.type))));
+          const icon = getPlatformIcon(l.type);
+          return `<a class="ps-alt-btn" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer"><i data-lucide="${icon}" style="width:14px;height:14px;flex-shrink:0;"></i><span>${escapeHtml(btnLabel)}</span></a>`;
+        }).join('');
+        altWrap.style.display = 'flex';
+      } else {
+        altWrap.innerHTML = '';
+        altWrap.style.display = 'none';
+      }
+    }
+
     // Collapsible install & setup guide below CTA
     const guideEl = document.getElementById('detailInstallGuide');
     const guideBody = document.getElementById('detailInstallNote');
     if (guideEl && guideBody) {
       guideEl.open = false;
       const customNote = String(app.installNote || '').trim();
+      const bStr = String(app.badge || '');
+      const hasExtraApk = canOpen && getValidExtraLinks(app).some((l) => l.type.toUpperCase() === 'APK');
+      const hasExtraExe = canOpen && getValidExtraLinks(app).some((l) => l.type.toUpperCase() === 'EXE');
       const defaultApkNote = 'File APK ini diunduh di luar Play Store sehingga Android mungkin menampilkan peringatan keamanan.\n\n1. Saat mengunduh atau membuka file, pilih Tetap unduh / Tetap instal.\n2. Jika diminta, izinkan Sumber tidak dikenal untuk browser atau pengelola file Anda.\n3. Setelah terpasang, buka aplikasi dan ikuti panduan pengaturan awal di dalam aplikasi.';
-      const noteText = customNote || (String(app.badge || '') === 'APK' ? defaultApkNote : '');
+      const defaultExeNote = 'Software Windows (.exe) ini diunduh di luar Microsoft Store sehingga Windows SmartScreen mungkin menampilkan peringatan "Windows protected your PC".\n\n1. Saat peringatan muncul, klik tulisan More info.\n2. Klik tombol Run anyway untuk melanjutkan pemasangan.\n3. Jika browser menahan unduhan, pilih Keep / Tetap simpan.';
+      let noteText = customNote;
+      if (!noteText) {
+        if (bStr === 'EXE') noteText = defaultExeNote;
+        else if (bStr === 'APK') noteText = defaultApkNote;
+        else if (hasExtraExe && hasExtraApk) noteText = defaultExeNote + '\n\n---\n\n' + defaultApkNote;
+        else if (hasExtraExe) noteText = defaultExeNote;
+        else if (hasExtraApk) noteText = defaultApkNote;
+      }
       if (noteText) {
         guideBody.textContent = noteText;
         guideEl.style.display = 'block';
@@ -999,6 +1056,25 @@
     }
   }
 
+  function addExtraLinkRow(item = { type: 'EXE', label: '', url: '' }) {
+    const wrap = document.getElementById('extraLinksEditor');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'extra-link-row';
+    const tVal = String(item.type || 'EXE');
+    const opts = ['EXE', 'iOS', 'APK', 'PWA', 'Excel', 'Template', 'Web']
+      .map((o) => `<option value="${o}" ${o === tVal ? 'selected' : ''}>${o}</option>`).join('');
+    row.innerHTML = `
+      <select class="select el-type" style="padding:7px 8px; font-size:12px;">${opts}</select>
+      <input class="input el-label" type="text" placeholder="Label (mis. Versi Windows)" value="${escapeHtml(item.label || '')}" style="padding:7px 10px; font-size:12px;" />
+      <input class="input el-url" type="text" placeholder="https://..." value="${escapeHtml(item.url || '')}" style="padding:7px 10px; font-size:12px;" />
+      <button class="icon-btn" type="button" title="Hapus link" style="width:30px;height:30px;color:var(--danger);"><i data-lucide="x" style="width:14px;height:14px"></i></button>
+    `;
+    row.querySelector('button').addEventListener('click', () => row.remove());
+    wrap.appendChild(row);
+    refreshIcons();
+  }
+
   function openAppModal(app = null) {
     document.getElementById('appModalTitle').textContent = app ? 'Edit Shortcut & Album' : 'Tambah Shortcut PWA';
     document.getElementById('appEditId').value = app ? app.id : '';
@@ -1015,6 +1091,13 @@
     document.getElementById('appIconValue').value = app ? (app.iconValue || '🚀') : '🚀';
     document.getElementById('appAccent').value = app ? (app.accent || '#1b3027') : '#1b3027';
     updateIconPreview();
+
+    const extraWrap = document.getElementById('extraLinksEditor');
+    if (extraWrap) {
+      extraWrap.innerHTML = '';
+      const extras = app && Array.isArray(app.extraLinks) ? app.extraLinks : [];
+      extras.forEach((item) => addExtraLinkRow(item));
+    }
 
     const wrap = document.getElementById('screenshotRowsEditor');
     wrap.innerHTML = '';
@@ -1675,6 +1758,8 @@
       }
     });
 
+    document.getElementById('addExtraLinkBtn')?.addEventListener('click', () => addExtraLinkRow());
+
     ['appIconType', 'appIconValue', 'appAccent'].forEach((id) => {
       document.getElementById(id).addEventListener('input', updateIconPreview);
       document.getElementById(id).addEventListener('change', updateIconPreview);
@@ -1694,6 +1779,14 @@
         }))
         .filter((s) => s.url || s.caption);
 
+      const extraLinks = Array.from(document.querySelectorAll('#extraLinksEditor .extra-link-row'))
+        .map((row) => ({
+          type: row.querySelector('.el-type').value,
+          label: row.querySelector('.el-label').value.trim(),
+          url: safeUrl(row.querySelector('.el-url').value)
+        }))
+        .filter((l) => Boolean(l.url));
+
       const appObj = {
         id, name,
         badge: document.getElementById('appBadge').value,
@@ -1704,6 +1797,7 @@
         order: Number(document.getElementById('appOrder').value || 99),
         desc: document.getElementById('appDesc').value.trim(),
         installNote: document.getElementById('appInstallNote').value.trim(),
+        extraLinks,
         iconType: document.getElementById('appIconType').value,
         iconValue: document.getElementById('appIconValue').value.trim() || '🚀',
         accent: document.getElementById('appAccent').value || '#1b3027',
