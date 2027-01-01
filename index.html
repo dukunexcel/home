@@ -33,6 +33,10 @@
           <i data-lucide="lock" style="width:14px;height:14px"></i>
           <span id="adminBtnLabel">Admin</span>
         </button>
+        <button id="btnHeaderNotif" class="icon-btn notif-header-btn" type="button" aria-label="Pesan &amp; pengumuman" title="Pesan &amp; pengumuman">
+          <i data-lucide="mail" style="width:16px;height:16px"></i>
+          <span id="headerNotifDot" class="notif-dot" hidden></span>
+        </button>
         <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Ganti tema gelap/terang">
           <i data-lucide="moon" style="width:16px;height:16px"></i>
         </button>
@@ -69,6 +73,25 @@
       </div>
     </div>
 
+    <!-- Banner Pengumuman / Update Produk Baru (muncul di HP & Desktop) -->
+    <div id="homeUpdateBanner" class="update-banner" hidden role="status" aria-live="polite" aria-label="Pengumuman terbaru">
+      <div class="update-banner-row">
+        <div class="update-banner-icon" aria-hidden="true">
+          <i data-lucide="megaphone" style="width:18px;height:18px;"></i>
+        </div>
+        <div class="update-banner-copy">
+          <p id="homeUpdateTitle" class="update-banner-title"></p>
+          <p id="homeUpdateDesc" class="update-banner-desc"></p>
+        </div>
+        <button id="btnCloseUpdateBanner" class="install-banner-close" type="button" aria-label="Tutup pengumuman">
+          <i data-lucide="x" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
+      <div id="homeUpdateActions" class="update-banner-actions" style="display:none;">
+        <a id="homeUpdateLink" class="btn btn-sm update-banner-cta" href="#" target="_blank" rel="noopener noreferrer">Lihat Detail</a>
+      </div>
+    </div>
+
     <!-- HERO -->
     <section class="hero" id="beranda">
       <div>
@@ -97,6 +120,9 @@
         <div class="admin-only" style="display:flex; flex-wrap:wrap; gap:8px;">
           <button id="btnAddApp" class="btn btn-sm" type="button">
             <i data-lucide="plus" style="width:14px;height:14px"></i> Tambah Shortcut
+          </button>
+          <button id="btnEditUpdates" class="btn alt btn-sm" type="button">
+            <i data-lucide="megaphone" style="width:14px;height:14px"></i> Pengumuman
           </button>
           <button id="btnExportJson" class="btn alt btn-sm" type="button">
             <i data-lucide="download" style="width:14px;height:14px"></i> Export JSON
@@ -443,6 +469,51 @@
     </div>
   </div>
 
+
+  <!-- Modal Kotak Pesan / Notifikasi Pengumuman -->
+  <div id="notifInboxModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="notifInboxTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="notifInboxTitle" class="serif" style="font-size:1.25rem; display:flex; align-items:center; gap:8px;">
+          <i data-lucide="mail" style="width:18px;height:18px;color:var(--gold)"></i>
+          Pesan &amp; Pengumuman
+        </h3>
+        <button class="icon-btn" type="button" data-close="notifInboxModal" aria-label="Tutup">
+          <i data-lucide="x" style="width:16px;height:16px"></i>
+        </button>
+      </div>
+      <div id="notifInboxList" class="notif-inbox-list"></div>
+      <div style="display:flex; justify-content:flex-end; padding-top:12px;">
+        <button class="btn alt btn-sm" type="button" data-close="notifInboxModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengumuman / Update Produk Baru (Admin Only) -->
+  <div id="updatesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="updatesModalTitle">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h3 id="updatesModalTitle" class="serif" style="font-size:1.25rem;">Pengumuman &amp; Update Produk</h3>
+        <button class="icon-btn" type="button" data-close="updatesModal" aria-label="Tutup">
+          <i data-lucide="x" style="width:16px;height:16px"></i>
+        </button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+        Baris paling atas yang berstatus <strong>Aktif</strong> akan tampil sebagai banner pengumuman di perangkat pengunjung. Setiap kali Anda membuat baris baru, banner otomatis muncul lagi satu kali di semua perangkat. Disimpan ke tab <code>UPDATES</code> di Google Sheets.
+      </p>
+      <form id="updatesForm" class="form-stack">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="tiny" style="color:var(--muted);">Urutan teratas = pengumuman terbaru</span>
+          <button id="btnAddUpdateRow" class="btn alt btn-sm" type="button">+ Pengumuman Baru</button>
+        </div>
+        <div id="updatesEditor" style="display:flex; flex-direction:column; gap:10px; max-height:52vh; overflow-y:auto; padding-right:2px;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px;">
+          <button class="btn alt" type="button" data-close="updatesModal">Batal</button>
+          <button class="btn" type="submit">Simpan Pengumuman</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal Editor Riwayat Pendidikan & Pengalaman (Admin Only) -->
   <div id="eduModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="eduModalTitle">

@@ -13,7 +13,10 @@
     theme: 'dukunexcel_hub_theme_v1',
     gas: 'dukunexcel_hub_gas_v1',
     skills: 'dukunexcel_hub_skills_v1',
-    education: 'dukunexcel_hub_education_v1'
+    education: 'dukunexcel_hub_education_v1',
+    updates: 'dukunexcel_hub_updates_v1',
+    dismissedUpdateId: 'dukunexcel_hub_dismissed_update_id',
+    seenUpdateId: 'dukunexcel_hub_seen_update_id'
   };
 
   const DEFAULT_SKILL_GROUPS = [
@@ -67,6 +70,7 @@
     apps: [],
     skills: [],
     education: [],
+    updates: [],
     feedback: [],
     analytics: [],
     category: 'Semua',
@@ -353,6 +357,10 @@
           state.education = init.education.sort((a, b) => Number(a.order || 99) - Number(b.order || 99));
           lsSet(STORAGE_KEYS.education, state.education);
         }
+        if (Array.isArray(init.updates)) {
+          state.updates = init.updates;
+          lsSet(STORAGE_KEYS.updates, state.updates);
+        }
         if (Array.isArray(init.feedback)) {
           state.feedback = init.feedback;
           lsSet(STORAGE_KEYS.feedback, state.feedback);
@@ -552,6 +560,55 @@
     return { avg: (sum / items.length).toFixed(1).replace('.', ','), count: items.length };
   }
 
+  function getSortedAppsList(list = state.apps) {
+    return (Array.isArray(list) ? list.slice() : []).sort((a, b) => {
+      const oa = Number(a.order);
+      const ob = Number(b.order);
+      const va = Number.isFinite(oa) && oa > 0 ? oa : 9999;
+      const vb = Number.isFinite(ob) && ob > 0 ? ob : 9999;
+      if (va !== vb) return va - vb;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
+  }
+
+  function normalizeAppsOrder(list = state.apps) {
+    const sorted = getSortedAppsList(list);
+    sorted.forEach((app, idx) => {
+      app.order = idx + 1;
+    });
+    return sorted;
+  }
+
+  async function saveAppsOrderToGas(sortedApps) {
+    if (!state.gas.url || !state.gas.key) return false;
+    try {
+      const orders = sortedApps.map((a) => ({ id: a.id, order: Number(a.order || 1) }));
+      const res = await gasPost({ action: 'save_apps_order', key: state.gas.key, orders });
+      return !!(res && res.ok);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function moveAppOrder(appId, direction) {
+    const sorted = normalizeAppsOrder(state.apps);
+    const idx = sorted.findIndex((a) => a.id === appId);
+    if (idx < 0) return;
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= sorted.length) return;
+    const tmp = sorted[idx];
+    sorted[idx] = sorted[targetIdx];
+    sorted[targetIdx] = tmp;
+    sorted.forEach((a, i) => { a.order = i + 1; });
+    state.apps = sorted;
+    lsSet(STORAGE_KEYS.apps, state.apps);
+    renderApps();
+    const ok = await saveAppsOrderToGas(sorted);
+    if (ok) showToast(`Urutan disimpan (#${targetIdx + 1}).`);
+    else if (state.gas.url && state.gas.key) showToast('Urutan diubah lokal (gagal simpan ke Sheets).');
+    else showToast(`Urutan diubah (#${targetIdx + 1}).`);
+  }
+
   function renderApps() {
     const grid = document.getElementById('appsGrid');
     const empty = document.getElementById('appsEmpty');
@@ -607,11 +664,14 @@
                   ${isPrivate ? `<span class="ps-meta-pill gold">Privat</span>` : ''}
                   ${hasVideo ? `<span class="ps-meta-pill">Video</span>` : ''}
                   ${shotCount > 0 ? `<span class="ps-meta-pill">${shotCount} foto</span>` : ''}
+                  <span class="ps-meta-pill order-pill admin-only">#${escapeHtml(String((state.apps.findIndex((x) => x.id === app.id) >= 0 ? getSortedAppsList().findIndex((x) => x.id === app.id) + 1 : (app.order || 1))))}</span>
                   <span class="ps-meta-pill admin-only">${appClicks} klik</span>
                 </div>
               </div>
             </div>
             <div class="ps-list-actions">
+              <button class="icon-btn admin-only ps-move-btn" style="width:30px;height:30px" type="button" data-action="move-up" data-id="${escapeHtml(app.id)}" title="Geser naik" ${getSortedAppsList().findIndex((x) => x.id === app.id) === 0 ? 'disabled' : ''}><i data-lucide="arrow-up" style="width:14px;height:14px"></i></button>
+              <button class="icon-btn admin-only ps-move-btn" style="width:30px;height:30px" type="button" data-action="move-down" data-id="${escapeHtml(app.id)}" title="Geser turun" ${getSortedAppsList().findIndex((x) => x.id === app.id) === getSortedAppsList().length - 1 ? 'disabled' : ''}><i data-lucide="arrow-down" style="width:14px;height:14px"></i></button>
               <button class="icon-btn admin-only" style="width:30px;height:30px" type="button" data-action="edit" data-id="${escapeHtml(app.id)}" title="Edit shortcut"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
               <button class="icon-btn admin-only" style="width:30px;height:30px;color:var(--danger)" type="button" data-action="delete" data-id="${escapeHtml(app.id)}" title="Hapus shortcut"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
               ${canOpenLink && app.url
@@ -639,19 +699,26 @@
           }, 120);
         } else if (action === 'copy') {
           copyText(safeUrl(app.url), 'Link aplikasi disalin!');
+        } else if (action === 'move-up') {
+          moveAppOrder(app.id, 'up');
+        } else if (action === 'move-down') {
+          moveAppOrder(app.id, 'down');
         } else if (action === 'edit') {
           openAppModal(app);
         } else if (action === 'delete') {
           askConfirm(
             `Shortcut "${app.name}" akan dihapus dari etalase.`,
             async () => {
-              state.apps = state.apps.filter((a) => a.id !== app.id);
+              state.apps = normalizeAppsOrder(state.apps.filter((a) => a.id !== app.id));
               lsSet(STORAGE_KEYS.apps, state.apps);
               let delMsg = 'Shortcut dihapus.';
               if (state.gas.url && state.gas.key) {
                 try {
                   const res = await gasPost({ action: 'delete_app', key: state.gas.key, id: app.id });
-                  if (res && res.ok) delMsg = 'Shortcut dihapus dari Sheets.';
+                  if (res && res.ok) {
+                    await saveAppsOrderToGas(state.apps);
+                    delMsg = 'Shortcut dihapus & urutan dirapikan.';
+                  }
                   else delMsg = 'Hapus lokal saja (gagal Sheets: ' + ((res && res.error) || 'error') + ')';
                 } catch (_) {
                   delMsg = 'Hapus lokal saja (gagal koneksi Sheets).';
@@ -1490,11 +1557,159 @@
     openModal('eduModal');
   }
 
+  // Pengumuman / Update Produk Baru (tab UPDATES)
+  function getActiveUpdates() {
+    if (!Array.isArray(state.updates) || state.updates.length === 0) return [];
+    return state.updates.filter((u) => {
+      if (!u) return false;
+      const isActive = u.active !== false && String(u.active).toLowerCase() !== 'false';
+      return isActive && (String(u.title || '').trim() || String(u.message || '').trim());
+    });
+  }
+
+  function getTopActiveUpdate() {
+    const active = getActiveUpdates();
+    return active.length > 0 ? active[0] : null;
+  }
+
+  function renderHeaderNotif() {
+    const dot = document.getElementById('headerNotifDot');
+    if (!dot) return;
+    const top = getTopActiveUpdate();
+    if (!top) {
+      dot.hidden = true;
+      return;
+    }
+    const seenId = lsGet(STORAGE_KEYS.seenUpdateId, '');
+    dot.hidden = Boolean(seenId && String(seenId) === String(top.id));
+  }
+
+  function openNotifInboxModal() {
+    const listEl = document.getElementById('notifInboxList');
+    if (!listEl) return;
+    const active = getActiveUpdates();
+    if (active.length === 0) {
+      listEl.innerHTML = `<div class="notif-inbox-empty">Belum ada pesan atau pengumuman baru.</div>`;
+    } else {
+      listEl.innerHTML = active.map((u, idx) => {
+        const title = escapeHtml(u.title || 'Pengumuman');
+        const msg = escapeHtml(u.message || '');
+        const url = safeUrl(u.url || '');
+        const dateStr = escapeHtml(String(u.createdAt || '').slice(0, 10));
+        return `
+          <div class="notif-inbox-item ${idx === 0 ? 'is-latest' : ''}">
+            <div class="notif-inbox-head">
+              <p class="notif-inbox-title">${title}</p>
+              ${dateStr ? `<span class="notif-inbox-date">${dateStr}</span>` : ''}
+            </div>
+            ${msg ? `<p class="notif-inbox-desc">${msg}</p>` : ''}
+            ${url ? `<div style="display:flex; justify-content:flex-end; padding-top:4px;"><a class="btn btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Lihat Detail</a></div>` : ''}
+          </div>
+        `;
+      }).join('');
+      const top = active[0];
+      if (top && top.id) {
+        lsSet(STORAGE_KEYS.seenUpdateId, String(top.id));
+      }
+    }
+    renderHeaderNotif();
+    openModal('notifInboxModal');
+    refreshIcons();
+  }
+
+  function renderUpdateBanner() {
+    const banner = document.getElementById('homeUpdateBanner');
+    if (!banner) return;
+    const top = getTopActiveUpdate();
+    if (!top) {
+      banner.hidden = true;
+      renderHeaderNotif();
+      return;
+    }
+    const dismissedId = lsGet(STORAGE_KEYS.dismissedUpdateId, '');
+    if (dismissedId && String(dismissedId) === String(top.id)) {
+      banner.hidden = true;
+      renderHeaderNotif();
+      return;
+    }
+    const titleEl = document.getElementById('homeUpdateTitle');
+    const descEl = document.getElementById('homeUpdateDesc');
+    const actionsEl = document.getElementById('homeUpdateActions');
+    const linkEl = document.getElementById('homeUpdateLink');
+
+    if (titleEl) titleEl.textContent = String(top.title || 'Pengumuman Terbaru').trim();
+    if (descEl) descEl.textContent = String(top.message || '').trim();
+    const url = String(top.url || '').trim();
+    if (actionsEl && linkEl) {
+      if (url) {
+        linkEl.href = url;
+        actionsEl.style.display = 'flex';
+      } else {
+        linkEl.href = '#';
+        actionsEl.style.display = 'none';
+      }
+    }
+    banner.dataset.updateId = String(top.id || '');
+    banner.hidden = false;
+    renderHeaderNotif();
+  }
+
+  function addUpdateRow(item = {}, prepend = false) {
+    const wrap = document.getElementById('updatesEditor');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'update-row-card';
+    const uid = String(item.id || ('upd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)));
+    const isActive = item.active !== false && String(item.active).toLowerCase() !== 'false';
+    row.dataset.updateId = uid;
+    row.dataset.createdAt = String(item.createdAt || '');
+    row.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--text); cursor:pointer;">
+          <input type="checkbox" class="upd-in-active" ${isActive ? 'checked' : ''} />
+          Aktif
+        </label>
+        <button type="button" class="btn alt btn-sm upd-remove" title="Hapus pengumuman">Hapus</button>
+      </div>
+      <div class="field" style="margin:0;">
+        <label>Judul</label>
+        <input class="input upd-in-title" type="text" placeholder="Contoh: Rilis AnyFilm v4.11" value="${escapeHtml(item.title || '')}" />
+      </div>
+      <div class="field" style="margin:0;">
+        <label>Pesan Singkat</label>
+        <textarea class="input upd-in-message" rows="2" placeholder="Apa yang baru di pembaruan ini...">${escapeHtml(item.message || '')}</textarea>
+      </div>
+      <div class="field" style="margin:0;">
+        <label>Link Tombol (opsional)</label>
+        <input class="input upd-in-url" type="url" placeholder="https://..." value="${escapeHtml(item.url || '')}" />
+      </div>
+    `;
+    row.querySelector('.upd-remove').addEventListener('click', () => row.remove());
+    if (prepend && wrap.firstChild) wrap.insertBefore(row, wrap.firstChild);
+    else wrap.appendChild(row);
+    refreshIcons();
+  }
+
+  function openUpdatesModal() {
+    const wrap = document.getElementById('updatesEditor');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const source = Array.isArray(state.updates) ? state.updates : [];
+    if (source.length === 0) {
+      addUpdateRow({ active: true });
+    } else {
+      source.forEach((item) => addUpdateRow(item, false));
+    }
+    openModal('updatesModal');
+  }
+
   function renderAll() {
     renderCategoryChips();
     renderApps();
     renderSkills();
     renderEducation();
+    renderUpdateBanner();
+    renderHeaderNotif();
     renderAppSelects();
     renderFeedback();
     updateGasBadge();
@@ -1634,6 +1849,72 @@
       renderEducation();
       showToast(msg);
     });
+
+    const btnHeaderNotif = document.getElementById('btnHeaderNotif');
+    if (btnHeaderNotif) {
+      btnHeaderNotif.addEventListener('click', () => openNotifInboxModal());
+    }
+
+    const btnCloseUpdateBanner = document.getElementById('btnCloseUpdateBanner');
+    if (btnCloseUpdateBanner) {
+      btnCloseUpdateBanner.addEventListener('click', () => {
+        const banner = document.getElementById('homeUpdateBanner');
+        const uid = banner && banner.dataset.updateId ? banner.dataset.updateId : '';
+        if (uid) lsSet(STORAGE_KEYS.dismissedUpdateId, uid);
+        if (banner) banner.hidden = true;
+      });
+    }
+
+    const btnEditUpdates = document.getElementById('btnEditUpdates');
+    if (btnEditUpdates) {
+      btnEditUpdates.addEventListener('click', () => {
+        if (!state.isAdmin) return showToast('Masuk Mode Admin terlebih dahulu.');
+        openUpdatesModal();
+      });
+    }
+
+    const btnAddUpdateRow = document.getElementById('btnAddUpdateRow');
+    if (btnAddUpdateRow) {
+      btnAddUpdateRow.addEventListener('click', () => {
+        addUpdateRow({ active: true }, true);
+        const wrap = document.getElementById('updatesEditor');
+        if (wrap) wrap.scrollTop = 0;
+      });
+    }
+
+    const updatesForm = document.getElementById('updatesForm');
+    if (updatesForm) {
+      updatesForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rows = Array.from(document.querySelectorAll('#updatesEditor .update-row-card'))
+          .map((card) => ({
+            id: card.dataset.updateId || ('upd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+            title: card.querySelector('.upd-in-title').value.trim(),
+            message: card.querySelector('.upd-in-message').value.trim(),
+            url: card.querySelector('.upd-in-url').value.trim(),
+            active: !!card.querySelector('.upd-in-active').checked,
+            createdAt: card.dataset.createdAt || new Date().toISOString()
+          }))
+          .filter((item) => item.title || item.message);
+
+        state.updates = rows;
+        lsSet(STORAGE_KEYS.updates, state.updates);
+        let msg = 'Pengumuman disimpan secara lokal.';
+        if (state.gas.url && state.gas.key) {
+          try {
+            const res = await gasPost({ action: 'save_updates', key: state.gas.key, updates: rows });
+            if (res && res.ok) msg = 'Pengumuman disimpan ke Google Sheets (tab UPDATES).';
+            else msg = 'Simpan lokal saja (gagal Sheets: ' + ((res && res.error) || 'error') + ')';
+          } catch (_) {
+            msg = 'Simpan lokal saja (gagal koneksi Sheets).';
+          }
+        }
+        closeModal('updatesModal');
+        renderUpdateBanner();
+        refreshIcons();
+        showToast(msg);
+      });
+    }
 
     document.getElementById('btnAddSkillRow').addEventListener('click', () => addSkillRow({ group: 'Web & Aplikasi', score: 8 }));
     document.getElementById('btnResetSkills').addEventListener('click', () => {
@@ -1807,6 +2088,9 @@
       const idx = state.apps.findIndex((a) => a.id === id);
       if (idx >= 0) state.apps[idx] = appObj;
       else state.apps.push(appObj);
+      state.apps = normalizeAppsOrder(state.apps);
+      const savedObj = state.apps.find((a) => a.id === id);
+      if (savedObj) appObj.order = savedObj.order;
       lsSet(STORAGE_KEYS.apps, state.apps);
 
       let savedRemoteMsg = '';
@@ -2038,6 +2322,8 @@
     state.skills = (Array.isArray(savedSkills) && savedSkills.length > 0) ? savedSkills : getDefaultSkillsFlat();
     const savedEdu = lsGet(STORAGE_KEYS.education, null);
     state.education = (Array.isArray(savedEdu) && savedEdu.length > 0) ? savedEdu : DEFAULT_EDUCATION.slice();
+    const savedUpdates = lsGet(STORAGE_KEYS.updates, []);
+    state.updates = Array.isArray(savedUpdates) ? savedUpdates : [];
 
     state.feedback = lsGet(STORAGE_KEYS.feedback, []);
     state.analytics = lsGet(STORAGE_KEYS.analytics, []);
