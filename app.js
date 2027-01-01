@@ -2407,10 +2407,17 @@
   async function init() {
     applyTheme(lsGet(STORAGE_KEYS.theme, 'dark'));
     const savedGas = lsGet(STORAGE_KEYS.gas, { url: '', key: '' });
+    const oldGasUrl = 'https://script.google.com/macros/s/AKfycbyDvIa6JgE7iZTZY7uqGxdwzUMlLWlBG-wHVZCm7a7txl3YCNr6pLE_8mof8RKQTFoA/exec';
+    const resolvedGasUrl = (!savedGas || !savedGas.url || savedGas.url === oldGasUrl)
+      ? DEFAULT_GAS_URL
+      : savedGas.url;
     state.gas = {
-      url: (savedGas && savedGas.url) ? savedGas.url : DEFAULT_GAS_URL,
+      url: resolvedGasUrl,
       key: (savedGas && savedGas.key) ? savedGas.key : ''
     };
+    if (savedGas && savedGas.url !== resolvedGasUrl) {
+      lsSet(STORAGE_KEYS.gas, state.gas);
+    }
 
     try {
       if (sessionStorage.getItem('dukunexcel_admin') === '1') {

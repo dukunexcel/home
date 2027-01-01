@@ -1,4 +1,4 @@
-const CACHE_NAME = 'etalase-pwa-v27';
+const CACHE_NAME = 'etalase-pwa-v29';
 const CORE_ASSETS = [
   './',
   './index.html',
