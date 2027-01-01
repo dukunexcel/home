@@ -1575,16 +1575,39 @@
     return active.length > 0 ? active[0] : null;
   }
 
+  function updateAppBadge(unreadCount) {
+    try {
+      if (unreadCount > 0 && 'setAppBadge' in navigator) {
+        navigator.setAppBadge(unreadCount).catch(() => {});
+      } else if ('clearAppBadge' in navigator) {
+        navigator.clearAppBadge().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
   function renderHeaderNotif() {
     const dot = document.getElementById('headerNotifDot');
-    if (!dot) return;
-    const top = getTopActiveUpdate();
+    const active = getActiveUpdates();
+    const top = active.length > 0 ? active[0] : null;
     if (!top) {
-      dot.hidden = true;
+      if (dot) dot.hidden = true;
+      updateAppBadge(0);
       return;
     }
-    const seenId = lsGet(STORAGE_KEYS.seenUpdateId, '');
-    dot.hidden = Boolean(seenId && String(seenId) === String(top.id));
+    const seenId = String(lsGet(STORAGE_KEYS.seenUpdateId, '') || '');
+    const isSeen = Boolean(seenId && seenId === String(top.id));
+    if (dot) dot.hidden = isSeen;
+
+    let unreadCount = 0;
+    if (!isSeen) {
+      if (!seenId) {
+        unreadCount = 1;
+      } else {
+        const seenIdx = active.findIndex((u) => String(u.id) === seenId);
+        unreadCount = seenIdx > 0 ? seenIdx : 1;
+      }
+    }
+    updateAppBadge(unreadCount);
   }
 
   function openNotifInboxModal() {
