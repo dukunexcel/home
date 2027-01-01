@@ -1894,3 +1894,15 @@ details.edu-accordion {
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+
+
+/* Hide visitor Buka/Unduh/Detail CTA in Admin mode, show Siaran button instead */
+body.admin-mode .ps-visitor-cta {
+  display: none !important;
+}
+.ps-broadcast-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}

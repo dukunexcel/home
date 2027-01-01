@@ -615,7 +615,8 @@
     const q = state.search.trim().toLowerCase();
     const clicks = getClickCounts();
 
-    const filtered = state.apps
+    const sortedAll = getSortedAppsList();
+    const filtered = sortedAll
       .filter((a) => state.category === 'Semua' || (a.category || 'Umum') === state.category)
       .filter((a) => {
         if (!q) return true;
@@ -625,8 +626,7 @@
           String(a.category || '').toLowerCase().includes(q) ||
           String(a.badge || '').toLowerCase().includes(q)
         );
-      })
-      .sort((a, b) => Number(a.order || 99) - Number(b.order || 99));
+      });
 
     const totalClicks = Object.values(clicks).reduce((s, n) => s + n, 0);
     document.getElementById('appsCountLabel').textContent = `Menampilkan ${filtered.length} dari ${state.apps.length} aplikasi`;
@@ -664,19 +664,20 @@
                   ${isPrivate ? `<span class="ps-meta-pill gold">Privat</span>` : ''}
                   ${hasVideo ? `<span class="ps-meta-pill">Video</span>` : ''}
                   ${shotCount > 0 ? `<span class="ps-meta-pill">${shotCount} foto</span>` : ''}
-                  <span class="ps-meta-pill order-pill admin-only">#${escapeHtml(String((state.apps.findIndex((x) => x.id === app.id) >= 0 ? getSortedAppsList().findIndex((x) => x.id === app.id) + 1 : (app.order || 1))))}</span>
+                  <span class="ps-meta-pill order-pill admin-only">#${sortedAll.findIndex((x) => x.id === app.id) + 1}</span>
                   <span class="ps-meta-pill admin-only">${appClicks} klik</span>
                 </div>
               </div>
             </div>
             <div class="ps-list-actions">
-              <button class="icon-btn admin-only ps-move-btn" style="width:30px;height:30px" type="button" data-action="move-up" data-id="${escapeHtml(app.id)}" title="Geser naik" ${getSortedAppsList().findIndex((x) => x.id === app.id) === 0 ? 'disabled' : ''}><i data-lucide="arrow-up" style="width:14px;height:14px"></i></button>
-              <button class="icon-btn admin-only ps-move-btn" style="width:30px;height:30px" type="button" data-action="move-down" data-id="${escapeHtml(app.id)}" title="Geser turun" ${getSortedAppsList().findIndex((x) => x.id === app.id) === getSortedAppsList().length - 1 ? 'disabled' : ''}><i data-lucide="arrow-down" style="width:14px;height:14px"></i></button>
+              <button class="icon-btn admin-only ps-move-btn" style="width:30px;height:30px" type="button" data-action="move-up" data-id="${escapeHtml(app.id)}" title="Geser naik" ${sortedAll.findIndex((x) => x.id === app.id) === 0 ? 'disabled' : ''}><i data-lucide="arrow-up" style="width:14px;height:14px"></i></button>
+              <button class="icon-btn admin-only ps-move-btn" style="width:30px;height:30px" type="button" data-action="move-down" data-id="${escapeHtml(app.id)}" title="Geser turun" ${sortedAll.findIndex((x) => x.id === app.id) === sortedAll.length - 1 ? 'disabled' : ''}><i data-lucide="arrow-down" style="width:14px;height:14px"></i></button>
               <button class="icon-btn admin-only" style="width:30px;height:30px" type="button" data-action="edit" data-id="${escapeHtml(app.id)}" title="Edit shortcut"><i data-lucide="pencil" style="width:14px;height:14px"></i></button>
               <button class="icon-btn admin-only" style="width:30px;height:30px;color:var(--danger)" type="button" data-action="delete" data-id="${escapeHtml(app.id)}" title="Hapus shortcut"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button>
+              <button class="btn btn-sm admin-only ps-broadcast-btn" type="button" data-action="broadcast" data-id="${escapeHtml(app.id)}" title="Buat pengumuman / siaran aplikasi ini"><i data-lucide="megaphone" style="width:14px;height:14px"></i> Siaran</button>
               ${canOpenLink && app.url
-                ? `<a class="btn btn-sm" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">${getCtaLabelForBadge(app.badge, true)}</a>`
-                : `<button class="btn alt btn-sm" type="button" data-action="detail" data-id="${escapeHtml(app.id)}">Detail</button>`}
+                ? `<a class="btn btn-sm ps-visitor-cta" href="${escapeHtml(safeUrl(app.url))}" target="_blank" rel="noopener noreferrer" data-action="open" data-id="${escapeHtml(app.id)}">${getCtaLabelForBadge(app.badge, true)}</a>`
+                : `<button class="btn alt btn-sm ps-visitor-cta" type="button" data-action="detail" data-id="${escapeHtml(app.id)}">Detail</button>`}
             </div>
           </article>`;
       })
@@ -703,6 +704,8 @@
           moveAppOrder(app.id, 'up');
         } else if (action === 'move-down') {
           moveAppOrder(app.id, 'down');
+        } else if (action === 'broadcast') {
+          openBroadcastForApp(app);
         } else if (action === 'edit') {
           openAppModal(app);
         } else if (action === 'delete') {
@@ -1701,6 +1704,34 @@
       source.forEach((item) => addUpdateRow(item, false));
     }
     openModal('updatesModal');
+  }
+
+  function openBroadcastForApp(app) {
+    if (!app) return;
+    if (!state.isAdmin) return showToast('Masuk Mode Admin terlebih dahulu.');
+    const wrap = document.getElementById('updatesEditor');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const source = Array.isArray(state.updates) ? state.updates : [];
+    source.forEach((item) => addUpdateRow(item, false));
+
+    const isPrivate = String(app.visibility || 'public').toLowerCase() === 'private';
+    const badge = String(app.badge || 'PWA').trim();
+    const cleanDesc = String(app.desc || '').replace(/\s+/g, ' ').trim();
+    const shortDesc = cleanDesc.length > 150 ? cleanDesc.slice(0, 147) + '...' : cleanDesc;
+    const message = shortDesc
+      ? `${shortDesc} Cek sekarang di etalase Dukun Apps!`
+      : `Produk ${badge} terbaru kini tersedia di etalase Dukun Apps. Yuk coba sekarang!`;
+
+    addUpdateRow({
+      active: true,
+      title: `Update Baru: ${app.name}`,
+      message,
+      url: isPrivate ? '' : (safeUrl(app.url) || '')
+    }, true);
+
+    openModal('updatesModal');
+    wrap.scrollTop = 0;
   }
 
   function renderAll() {
