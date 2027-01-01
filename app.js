@@ -1620,7 +1620,9 @@
       listEl.innerHTML = active.map((u, idx) => {
         const title = escapeHtml(u.title || 'Pengumuman');
         const msg = escapeHtml(u.message || '');
-        const url = safeUrl(u.url || '');
+        const rawUrl = String(u.url || '').trim();
+        const matchedApp = findAppForUpdateUrl(rawUrl);
+        const safeHref = matchedApp ? `#app=${encodeURIComponent(matchedApp.id)}` : safeUrl(rawUrl);
         const dateStr = escapeHtml(String(u.createdAt || '').slice(0, 10));
         return `
           <div class="notif-inbox-item ${idx === 0 ? 'is-latest' : ''}">
@@ -1629,10 +1631,15 @@
               ${dateStr ? `<span class="notif-inbox-date">${dateStr}</span>` : ''}
             </div>
             ${msg ? `<p class="notif-inbox-desc">${msg}</p>` : ''}
-            ${url ? `<div style="display:flex; justify-content:flex-end; padding-top:4px;"><a class="btn btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Lihat Detail</a></div>` : ''}
+            ${safeHref ? `<div style="display:flex; justify-content:flex-end; padding-top:4px;"><a class="btn btn-sm" data-update-url="${escapeHtml(rawUrl)}" href="${escapeHtml(safeHref)}" ${matchedApp ? '' : 'target="_blank" rel="noopener noreferrer"'}>Lihat Detail</a></div>` : ''}
           </div>
         `;
       }).join('');
+      listEl.querySelectorAll('a[data-update-url]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          handleUpdateLinkClick(e, a.getAttribute('data-update-url') || '', true);
+        });
+      });
       const top = active[0];
       if (top && top.id) {
         lsSet(STORAGE_KEYS.seenUpdateId, String(top.id));
@@ -1641,6 +1648,42 @@
     renderHeaderNotif();
     openModal('notifInboxModal');
     refreshIcons();
+  }
+
+  function findAppForUpdateUrl(rawUrl) {
+    const val = String(rawUrl || '').trim();
+    if (!val || !Array.isArray(state.apps) || state.apps.length === 0) return null;
+    if (val.startsWith('#app=')) {
+      const targetId = decodeURIComponent(val.slice(5)).trim();
+      return state.apps.find((a) => String(a.id) === targetId) || null;
+    }
+    try {
+      const u = new URL(val, window.location.href);
+      const qId = u.searchParams.get('app');
+      if (qId) {
+        const byParam = state.apps.find((a) => String(a.id) === qId.trim());
+        if (byParam) return byParam;
+      }
+      if (u.hash && u.hash.startsWith('#app=')) {
+        const byHash = state.apps.find((a) => String(a.id) === decodeURIComponent(u.hash.slice(5)).trim());
+        if (byHash) return byHash;
+      }
+    } catch (_) {}
+    // Fallback untuk pengumuman lama yang menyimpan URL unduhan langsung (mis. .apk / .exe)
+    const norm = (s) => String(s || '').trim().replace(/\/+$/, '');
+    const nVal = norm(val);
+    return state.apps.find((a) => a.url && norm(a.url) === nVal) || null;
+  }
+
+  function handleUpdateLinkClick(e, rawUrl, fromInbox = false) {
+    const matched = findAppForUpdateUrl(rawUrl);
+    if (matched) {
+      e.preventDefault();
+      if (fromInbox) closeModal('notifInboxModal');
+      openDetailModal(matched);
+      return true;
+    }
+    return false;
   }
 
   function renderUpdateBanner() {
@@ -1668,10 +1711,15 @@
     const url = String(top.url || '').trim();
     if (actionsEl && linkEl) {
       if (url) {
-        linkEl.href = url;
+        const matched = findAppForUpdateUrl(url);
+        linkEl.href = matched ? `#app=${encodeURIComponent(matched.id)}` : url;
+        linkEl.removeAttribute('target');
+        if (!matched) linkEl.setAttribute('target', '_blank');
+        linkEl.onclick = (e) => handleUpdateLinkClick(e, url, false);
         actionsEl.style.display = 'flex';
       } else {
         linkEl.href = '#';
+        linkEl.onclick = null;
         actionsEl.style.display = 'none';
       }
     }
@@ -1707,7 +1755,7 @@
       </div>
       <div class="field" style="margin:0;">
         <label>Link Tombol (opsional)</label>
-        <input class="input upd-in-url" type="url" placeholder="https://..." value="${escapeHtml(item.url || '')}" />
+        <input class="input upd-in-url" type="text" placeholder="#app=id-aplikasi (halaman detail) atau https://..." value="${escapeHtml(item.url || '')}" />
       </div>
     `;
     row.querySelector('.upd-remove').addEventListener('click', () => row.remove());
@@ -1750,7 +1798,7 @@
       active: true,
       title: `Update Baru: ${app.name}`,
       message,
-      url: isPrivate ? '' : (safeUrl(app.url) || '')
+      url: `#app=${encodeURIComponent(app.id)}`
     }, true);
 
     openModal('updatesModal');
