@@ -339,7 +339,7 @@
       return;
     }
     try {
-      const init = await gasGet({ action: 'init' });
+      const init = await gasGet({ action: 'init', _t: Date.now() });
       if (init && init.ok) {
         state.isLiveGas = true;
         if (Array.isArray(init.apps) && init.apps.length > 0) {
@@ -1917,6 +1917,8 @@
     if (updatesForm) {
       updatesForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const submitBtn = updatesForm.querySelector('button[type="submit"]');
+        const origLabel = submitBtn ? submitBtn.textContent : 'Simpan Pengumuman';
         const rows = Array.from(document.querySelectorAll('#updatesEditor .update-row-card'))
           .map((card) => ({
             id: card.dataset.updateId || ('upd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
@@ -1928,22 +1930,40 @@
           }))
           .filter((item) => item.title || item.message);
 
-        state.updates = rows;
-        lsSet(STORAGE_KEYS.updates, state.updates);
-        let msg = 'Pengumuman disimpan secara lokal.';
-        if (state.gas.url && state.gas.key) {
-          try {
-            const res = await gasPost({ action: 'save_updates', key: state.gas.key, updates: rows });
-            if (res && res.ok) msg = 'Pengumuman disimpan ke Google Sheets (tab UPDATES).';
-            else msg = 'Simpan lokal saja (gagal Sheets: ' + ((res && res.error) || 'error') + ')';
-          } catch (_) {
-            msg = 'Simpan lokal saja (gagal koneksi Sheets).';
+        if (!state.gas.url) {
+          showToast('URL Google Apps Script belum terhubung.');
+          return;
+        }
+        if (!state.gas.key) {
+          showToast('ADMIN_KEY belum tersimpan. Keluar lalu masuk Mode Admin lagi.');
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Menyimpan...';
+        }
+        try {
+          const res = await gasPost({ action: 'save_updates', key: state.gas.key, updates: rows });
+          if (!res || !res.ok) {
+            showToast('Gagal kirim ke Sheets: ' + ((res && res.error) || 'respons tidak valid'));
+            return;
+          }
+          state.updates = rows;
+          lsSet(STORAGE_KEYS.updates, state.updates);
+          closeModal('updatesModal');
+          renderUpdateBanner();
+          renderHeaderNotif();
+          refreshIcons();
+          showToast('Pengumuman berhasil disiarkan ke semua perangkat!');
+        } catch (err) {
+          showToast('Gagal koneksi ke Sheets. Periksa internet lalu coba lagi.');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = origLabel;
           }
         }
-        closeModal('updatesModal');
-        renderUpdateBanner();
-        refreshIcons();
-        showToast(msg);
       });
     }
 
